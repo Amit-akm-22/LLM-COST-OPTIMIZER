@@ -1,35 +1,40 @@
-# Go-To-Market Plan (`GTM.md`)
+# Go-To-Market Strategy (`GTM.md`)
 
-## Target User & Company Stage
+> **Planning Note:** All traffic, conversion, and reach numbers below are explicit launch assumptions, not historical analytics.
 
-TokenPilot targets **VP/Heads of Engineering, Staff AI Engineers, and technical founders at Seed to Series B AI-native startups** spending **$1,500 to $25,000 per month** across LLM APIs (typically 2–6 production pipelines such as customer support chat, RAG search, background extraction, and agentic workflows). At this stage, teams are too small for dedicated FinOps hires yet large enough that an unoptimized GPT-5.4 or Claude Opus bill noticeably compresses gross margins.
+## 1. Exact Target Customer & Priority Roles
 
-## Exact Trigger Moment
+Our primary buyer is a **technical founder or Head / VP of Engineering (highest-priority decision-maker)** paired with an **AI / ML Engineer, Founding Engineer, or Platform Engineer** champion at **Seed to Series B AI-native SaaS startups** spending **$1,500–$25,000/month** across two to six production LLM pipelines. We prioritize technical founders and engineering leaders because they hold both budget ownership and architectural authority to approve model swaps, batch queues, and gateway capacity contracts without multi-quarter procurement cycles.
 
-Users look for TokenPilot right after one of three moments:
-1. A monthly OpenAI/Anthropic invoice jumps 2–3× after a feature launch or traffic spike.
-2. Preparing unit-economics slides for a Seed/Series A board deck where gross margin drops below 65%.
-3. A model family release makes engineers suspect their prompts are over-provisioned, but nobody has time to build a spreadsheet modeling input/output token ratios, cache minimums, and batch exclusions across six providers.
+## 2. Pain Points & Trigger Moments
 
-## Where Target Users Spend Time Online
+Engineering teams rarely maintain spreadsheets mapping per-million input vs. output rates, cache token floors (`512`–`4,096` tokens), non-stacking batch rules, or benchmark quality gates across six providers. Teams actively search for an optimizer right after:
+1. A monthly OpenAI/Anthropic bill jumps `2×–3×` following a feature launch.
+2. Investor board prep reveals gross margins falling below `65%` due to token spend.
+3. A frontier or mini model release signals cheaper alternatives, yet engineers lack time to compare exact workload token ratios cleanly.
 
-- **Engineering communities:** Hacker News (`Show HN`), Reddit (`r/LocalLLaMA`, `r/SaaS`, `r/MachineLearning`), Latent Space Discord, and MLOps Community Slack.
-- **Technical social feeds:** X/Twitter AI engineering circles (following LLM release benchmarks and Artificial Analysis threads) and technical LinkedIn founder/CTO posts.
-- **Developer tooling ecosystems:** LangSmith/Helicone/LiteLLM GitHub discussions and framework cookbooks.
+## 3. Target Online Channels
 
-## Acquiring the First 100 Users in 30 Days ($0 Paid Budget)
+- **Technical Communities:** Hacker News (`Show HN`), Reddit (`r/LocalLLaMA`, `r/SaaS`, `r/MachineLearning`).
+- **Discord & Slack Groups:** AI engineering Discord servers (such as Latent Space) and MLOps practitioner communities.
+- **Newsletters & X/Twitter:** Indie AI founder newsletters and engineering X/Twitter threads discussing Artificial Analysis benchmarks and inference economics.
 
-1. **Days 1–7 — Direct Founder Outreach (25 users):** Message 40 engineering founders in indie hacker Slacks, college/accelerator alumni groups, and recent "Launch HN" threads offering a 2-minute cost audit using TokenPilot and sharing their sanitized report link.
-2. **Days 8–15 — Benchmark Teardowns & Open-Source Tooling (45 users):** Publish two concrete, non-fluffy engineering posts (*"Why naive caching + batch calculators double-count LLM savings"* and *"How output-heavy vs. input-heavy workloads flip your cheapest model ranking"*) linking directly to TokenPilot on Hacker News, Dev.to, and `r/SaaS`.
-3. **Days 16–30 — Shareable Report Loop & Micro-Communities (30+ users):** Every public `/report/:publicId` page ends with *"Analyze your own stack"* and includes clean social Open Graph previews so engineers share audits inside team Slack channels and FinOps threads.
+## 4. 30-Day Plan to Acquire 100 Users ($0 Paid Ads — Assumed Projections)
 
-## One Distribution Channel Unique to Meterline
+| Channel | Target Audience | Distribution Method | Assumed Reach | Assumed Conversions | Why This Channel Fits |
+|---|---|---|---|---|---|
+| **Engineering Communities (`Show HN`, Reddit)** | AI/Founding Engineers & CTOs | Publish two transparent teardowns (*"Why Naive Caching Calculators Double-Count"* and *"Input vs. Output Token Ratios"*) linking to `/optimize`. | `1,800–2,500` readers | **45 active users** (~2% click-to-calculate) | Engineers click verifiable formulas and test real numbers immediately without paywalls. |
+| **Discord, Newsletters & X/Twitter** | ML & Platform Engineers | Share side-by-side audit snapshots (`og.svg` cards) in benchmark threads and pitch developer-focused newsletter curators. | `1,200` impressions | **25 active users** (~2% conversion) | Visual Open Graph savings cards create natural curiosity among builders tracking model releases. |
+| **Founder Outbound & Accelerator Slacks** | Seed/Series A Technical Founders | Send `25–30` personalized 2-minute cost audits to recent launch founders using real token estimates. | `30` targeted founders | **18 active users** (~60% try rate) | High-intent founders preparing Seed/Series A unit economics respond well to actionable savings breakdowns. |
+| **Shareable Report Loop (`/report/:publicId`)** | Teammates & Finance Leads | Existing auditors share PII-free `/report/:publicId` links internally; every report ends with `"Analyze Your Own Stack"`. | `60` internal viewers | **12 new users** (~20% spin up own run) | Built-in virality turns single audits into multi-stakeholder evaluations. |
 
-**Meterline's own API proxy / telemetry onboarding and customer engineering pipeline.** Because Meterline sits directly in the path of developer LLM API traffic (or evaluates teams exploring committed capacity and smart routing), Meterline can embed TokenPilot as a zero-friction **"Pre-Onboarding Spend Audit"** link in outbound technical sales emails and post-signup activation flows—pre-populating real observed request/token volumes directly into TokenPilot to quantify exact dollar ROI before pitching committed capacity.
+## 5. Unique Meterline-Only Distribution Channel
 
-## What Good Week-One Metrics Look Like
+**Meterline's Proxy / SDK Pre-Onboarding Spend Audit.** Because Meterline's core gateway routes live customer LLM traffic, Meterline can embed a custom TokenPilot **"Pre-Contract ROI Audit"** in outbound sales emails and developer dashboard onboarding—turning raw request telemetry into a shareable savings forecast (including committed-capacity upside) in under two minutes.
 
-- **80–120 unique visitors** reaching `/optimize` (zero paid ads).
-- **35+ completed deterministic analyses** (`>30%` visitor-to-calculation rate).
-- **8–12 saved/shared public reports** (`~25%` calculation-to-share rate).
-- **3–5 qualified leads** (`monthlySpendBand >= $2,500/mo`) submitting work emails for follow-up.
+## 6. Target Week-One Metrics (Assumptions)
+
+- **80–120 unique visitors** launching `/optimize` with zero ad spend.
+- **35+ completed analyses** (`>= 30%` visitor-to-calculation completion).
+- **8–12 saved `/report/:publicId` URLs** (`~25%` share creation rate).
+- **3–5 qualified high-spend leads** submitting emails with `monthlySpendBand >= $2,500/month`.

@@ -1,10 +1,12 @@
 # AI Intake Prompt Engineering & Validation (`PROMPTS.md`)
 
-Groq is used **strictly** for converting unstructured plain-English workload descriptions into editable structured JSON (`server/src/services/ai/intakeExtractor.ts`). It never calculates prices, tokens, or savings.
+Groq is used **strictly** to convert unstructured plain-English workload descriptions into editable structured JSON (`server/src/services/ai/intakeExtractor.ts`). It never calculates costs, invents model pricing, or produces financial recommendations.
 
 ---
 
 ## 1. System Prompt (`INTAKE_SYSTEM_PROMPT`)
+
+Copied verbatim from `server/src/services/ai/intakeExtractor.ts`:
 
 ```text
 You are a structured LLM workload parser for TokenPilot, a deterministic LLM API cost optimizer.
@@ -51,21 +53,180 @@ User description:
 
 ---
 
-## 3. Expected JSON Schema (`GROQ_RESPONSE_JSON_SCHEMA`)
+## 3. Expected Structured JSON Output
 
-Sent via `response_format: { type: 'json_schema', json_schema: { name: 'workload_extraction', strict: true, schema: ... } }` (with automatic `json_object` fallback if a model rejects strict `json_schema`):
+Example output returned by Groq for `"I run a chatbot on GPT-4.1 handling 10,000 chats/month with 1,500 input tokens, 500 output tokens, 40% repeated system instructions, and 30% deferrable up to 24h."`:
 
-- `workloads` (`1..10` items), each strictly requiring:
-  - `label`, `provider`, `modelId`, `requestedModelName`
-  - `requestsPerMonth`, `avgInputTokens`, `avgOutputTokens` (`integer | null`)
-  - `taskType`, `qualityRequirement`
-  - `repeatedPrefixShare`, `batchableShare` (`0..100 | null` — defaulted to `0` and flagged inferred when `null`)
-  - `estimatedFields` (`string[]`), `uncertaintyNote` (`string | null`)
-- `clarificationNeeded` (`string[]`)
+```json
+{
+  "workloads": [
+    {
+      "label": "Customer Support Chatbot",
+      "provider": "OpenAI",
+      "modelId": "gpt-4.1",
+      "requestedModelName": "GPT-4.1",
+      "requestsPerMonth": 10000,
+      "avgInputTokens": 1500,
+      "avgOutputTokens": 500,
+      "taskType": "chat",
+      "qualityRequirement": "good_enough",
+      "repeatedPrefixShare": 40,
+      "batchableShare": 30,
+      "estimatedFields": ["qualityRequirement"],
+      "uncertaintyNote": "Quality requirement was not explicitly stated and defaulted to good_enough."
+    }
+  ],
+  "clarificationNeeded": []
+}
+```
 
 ---
 
-## 4. Prompt Evolution & Bug Caught
+## 4. JSON Schema (`GROQ_RESPONSE_JSON_SCHEMA` & Zod)
 
-- **Early Broken Version:** Prompt v1 instructed Groq to *"map generic model families to the closest catalogue ID"*, which caused inputs explicitly stating `"GPT-4.1"` to be silently substituted with `"gpt-5.4"` (`$2.50/$15.00` instead of GPT-4.1's `$2.00/$8.00`). Furthermore, `createBlankWorkload()` on the client pre-filled `40,000 × 2,500 / 500` (`100M / 20M`) defaults in `localStorage`.
-- **Current Fixed Version:** Added `requestedModelName`, verified `gpt-4.1` (`deprecated` legacy baseline) in the catalogue, strictly banned silent model substitution (`modelId: "unknown"` forces explicit user dropdown selection), required marking unstated `qualityRequirement` inside `estimatedFields`, and reset blank manual defaults to `0`.
+Sent via Groq `response_format: { type: 'json_schema', json_schema: { name: 'workload_extraction', strict: true, schema: ... } }` (automatically falling back to `response_format: { type: 'json_object' }` if a Groq model returns HTTP `400`):
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workloads", "clarificationNeeded"],
+  "properties": {
+    "workloads": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "provider",
+          "modelId",
+          "requestedModelName",
+          "requestsPerMonth",
+          "avgInputTokens",
+          "avgOutputTokens",
+          "taskType",
+          "qualityRequirement",
+          "repeatedPrefixShare",
+          "batchableShare",
+          "estimatedFields",
+          "uncertaintyNote"
+        ],
+        "properties": {
+          "label": { "type": "string" },
+          "provider": {
+            "type": "string",
+            "enum": ["OpenAI", "Anthropic", "Google", "Mistral", "DeepSeek", "Groq", "unknown"]
+          },
+          "modelId": { "type": "string" },
+          "requestedModelName": { "type": "string" },
+          "requestsPerMonth": { "type": ["integer", "null"] },
+          "avgInputTokens": { "type": ["integer", "null"] },
+          "avgOutputTokens": { "type": ["integer", "null"] },
+          "taskType": {
+            "type": "string",
+            "enum": ["chat", "classification_extraction", "summarization", "code_generation", "rag_qa", "agentic_multi_step"]
+          },
+          "qualityRequirement": {
+            "type": "string",
+            "enum": ["must_stay_frontier", "good_enough", "cheapest_that_works"]
+          },
+          "repeatedPrefixShare": { "type": ["number", "null"] },
+          "batchableShare": { "type": ["number", "null"] },
+          "estimatedFields": { "type": "array", "items": { "type": "string" } },
+          "uncertaintyNote": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "clarificationNeeded": { "type": "array", "items": { "type": "string" } }
+  }
+}
+```
+
+---
+
+## 5. Field Descriptions (10 Workload Fields + Provenance)
+
+| Field | Type / Range | Description |
+|---|---|---|
+| `label` | `string` (`1..120`) | Descriptive workload title (workload name). |
+| `provider` | Enum \| `'unknown'` | Provider (`OpenAI`, `Anthropic`, `Google`, `Mistral`, `DeepSeek`, `Groq`). |
+| `modelId` | `string` \| `'unknown'` | Canonical verified model ID matched against `findModelById()`. Mapped to `""` on client if unmatched. |
+| `requestedModelName` | `string` | Verbatim model string from user text (never silently overwritten). |
+| `requestsPerMonth` | `integer \| null` (`0..1B`) | Monthly request volume (`null` $\rightarrow$ `0`, added to `unknownFields`/`estimatedFields`). |
+| `avgInputTokens` | `integer \| null` (`0..2M`) | Average input tokens per request. |
+| `avgOutputTokens` | `integer \| null` (`0..500K`) | Average output tokens per request. |
+| `taskType` | Enum (6 values) | `chat`, `classification_extraction`, `summarization`, `code_generation`, `rag_qa`, `agentic_multi_step`. |
+| `qualityRequirement` | Enum (3 values) | `must_stay_frontier`, `good_enough`, `cheapest_that_works`. |
+| `repeatedPrefixShare` | `number \| null` (`0..100`) | `%` input prefix reused across requests (`0..100` scale). |
+| `batchableShare` | `number \| null` (`0..100`) | `%` traffic able to run async / wait up to 24h (`0..100` scale). |
+| `estimatedFields` | `string[]` | Field names defaulted or inferred by Groq/normalization. |
+| `uncertaintyNote` | `string \| null` | Human-readable uncertainty disclosure. |
+| `clarificationNeeded` | `string[]` | Action items rendered in yellow callout before applying to the builder. |
+
+---
+
+## 6. Validation Rules (`server/src/validators/schemas.ts`)
+
+- `intakeParseRequestSchema.strict()`: Trims user prompt, requires `10..2,500` chars, rejects unknown payload keys.
+- `groqExtractionResponseSchema.strict()`: Enforces `additionalProperties: false` semantics (`strict()`) rejecting injected keys like `inventedPriceUsd`, negative counts, `>100` percentages, `>10` workloads per prompt, or invalid task/quality enums.
+- `parseAndNormalizeGroqJson()`: Never silently replaces unlisted models—sets `isUnknownModel: true`, clears `modelId` to `""`, forces dropdown selection before `analyzeWorkloads` will proceed, and computes `explicitFields` cleanly as `trackableFields` omitted from `estimatedFields`/`unknownFields`.
+
+---
+
+## 7. Prompt Design Reasoning
+
+1. **Anti-Substitution Guardrails:** Early prompt versions allowed generic family matching, which silently mapped `"GPT-4.1"` onto `"gpt-5.4"` and caused pricing drift (`$2.50/$15` vs `$2.00/$8`). Separating `requestedModelName` from strict `modelId` matching eliminated silent substitutions.
+2. **Semantic Synonym Anchoring:** Engineering descriptions phrase caching as `"fixed system instructions"` or `"boilerplate prompt"` and batching as `"overnight jobs"` or `"requests that can wait 24 hours"`. Explicitly mapping these phrases inside Rule 6 fixed regressions where explicit percentages previously came back as `0%`.
+3. **Zero Arithmetic Authority:** Restricting `temperature` to `0.1` and banning calculation math keeps Groq strictly as a syntactic parser.
+
+---
+
+## 8. Common Failure Cases (Valid vs. Invalid Examples)
+
+- **Valid Input (Unlisted Model Handled Safely):** Returns `"modelId": "unknown"`, `"requestedModelName": "Llama-2-70B-Custom"`, non-empty `clarificationNeeded` notice; passes validation and forces user model selection in `WorkloadLineCard`.
+- **Invalid Output Rejected by Zod:**
+
+```json
+{
+  "workloads": [{
+    "label": "Bot",
+    "provider": "OpenAI",
+    "modelId": "gpt-5.4",
+    "requestedModelName": "GPT-5.4",
+    "requestsPerMonth": 10000,
+    "avgInputTokens": 1500,
+    "avgOutputTokens": 500,
+    "taskType": "chat",
+    "qualityRequirement": "good_enough",
+    "repeatedPrefixShare": 145,
+    "batchableShare": -5,
+    "estimatedFields": [],
+    "uncertaintyNote": null,
+    "inventedPriceUsd": 99.9
+  }],
+  "clarificationNeeded": []
+}
+```
+
+Both `repeatedPrefixShare: 145`, `batchableShare: -5`, and unexpected key `inventedPriceUsd` are rejected with HTTP `502` (`INVALID_AI_OUTPUT`).
+
+---
+
+## 9. How Malformed Output, Limits, and Errors Are Handled
+
+- `JSON.parse` failure or Zod rejection throws `AiIntakeError(502, 'INVALID_AI_OUTPUT')`.
+- Missing `GROQ_API_KEY` throws `AiIntakeError(503, 'AI_DISABLED_NO_KEY')`.
+- `$5.00/day` UTC budget exhaustion returns HTTP `429` (`DAILY_BUDGET_EXCEEDED`) pre-flight before calling Groq.
+- Upstream rate limit (`429`) and `15,000ms` timeouts map to `GROQ_RATE_LIMIT` (`429`) and `GROQ_TIMEOUT` (`504`).
+- Express `errorHandler` attaches `manualFallbackAvailable: true` on every `AiIntakeError`.
+
+---
+
+## 10. Manual Fallback Behavior
+
+`PlainEnglishIntake.tsx` renders extracted workloads inside a staging review panel with amber **Has Inferred Fields** / red **Select Model** pills and **Review inferred** badges on every editable card field inside `WorkloadLineCard.tsx`. If Groq is down, timed out, over budget, or unconfigured, an amber banner states *"AI extraction unavailable — manual entry works normally"*, and the user can immediately add, edit, duplicate, load sample presets, and compute full deterministic optimization reports with zero AI dependency.
+
+*(Separate Note on Prompt Evolution: `INTAKE_SYSTEM_PROMPT` currently enforces exact behavior verified in `server/tests/aiIntake.test.ts`; no urgent code prompt change is required prior to deployment.)*

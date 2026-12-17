@@ -1,56 +1,48 @@
 # Unit Economics & Path to $1M ARR (`UNIT_ECONOMICS.md`)
 
-> **Transparency Note:** Every numerical assumption below is explicitly labeled as an assignment modeling assumption, not historical Meterline internal data.
+> **Modeling Disclosure:** All financial figures below are explicit assignment planning assumptions, not historical Meterline commercial performance.
 
----
+## 1. Business Model & Target Customer
 
-## 1. Potential Value of a Converted Meterline Customer
+TokenPilot operates as a **free self-serve wedge** acquiring qualified leads for Meterline's commercial offering: an enterprise LLM routing gateway paired with committed-capacity API contracts.
 
-Suppose Meterline targets AI startups spending an average of **$6,000/month ($72,000/year)** on LLM APIs before optimization.
-- Using TokenPilot's mid-range optimization profile, suppose a customer captures **45% net reduction** across model routing, caching, batching, and Meterline committed capacity = **$2,700/month ($32,400/year)** in gross customer savings.
-- **Contract Pricing Assumption:** Meterline charges either a **15% share of verified savings** OR a **$500/month platform + routing fee** (blended ACV = **$6,000/year**, i.e., **$500/month MRR** per paying customer — keeping ROI >5× for the customer).
-- **Gross Margin Assumption:** Pure software routing/control plane + telemetry storage costs roughly **$50/month per customer** (infra + DB + monitoring), yielding **90% gross margin** (**$450/month** gross profit, or **$5,400/year** gross profit per customer).
-- **Retention & LTV Assumption:** With **2% monthly logo churn** (average customer lifetime = 50 months, or conservatively capped at **36 months**):
-  $$\text{LTV} = \$500 \times 0.90 \times 36 = \$16,200 \text{ gross profit per customer}$$
+- **Target Customer:** AI-native Seed–Series B startups spending an illustrative **$6,000/month ($72,000/year)** pre-optimization across production chat, RAG, extraction, and coding workloads.
+- **Assumed Committed-Capacity Impact on Margin:** While TokenPilot models a **hypothetical 20% committed-capacity discount** for the end user on remaining spend, Meterline captures commercial volume aggregation spread (`~25%–28%` wholesale upstream discount from compute partners, yielding a `~5%–8%` capacity spread plus gateway SaaS fee) rather than subsidizing user discounts out of pocket.
 
----
+## 2. Customer Value, Contract & Margin Assumptions
 
-## 2. CAC by Acquisition Channel (Assumptions)
+Suppose an average customer optimizes a `$6,000/month` bill by **45% net** (`$2,700/month` gross spend reduction) using smart routing, caching, batching, and committed capacity:
 
-| Channel | Monthly Cost | Expected Paying Customers / Mo | Estimated CAC |
+- **Monthly Customer Revenue (MRR):** `$500 / customer` (illustrative flat gateway fee or ~18.5% share of verified `$2,700` monthly savings).
+- **Annual Contract Value (ACV):** $\text{ACV} = \$500 \times 12 = \$6,000\text{ / year}$
+- **Cost to Serve & Gross Margin:** Assume `$50/month` per customer for telemetry storage, observability, and proxy routing overhead:
+  $$\text{Gross Margin} = \frac{\$500 - \$50}{\$500} = 90\% \quad (\$450/\text{mo gross profit})$$
+- **Churn & Customer Lifetime Value (LTV):** Assuming conservative `36-month` capped lifetime (`~2%` monthly churn = 50-month mathematical mean):
+  $$\text{LTV} = \text{MRR} \times \text{Gross Margin} \times 36 = \$500 \times 0.90 \times 36 = \$16,200$$
+
+## 3. Acquisition Cost (CAC) by Channel (Assumptions)
+
+| Acquisition Channel | Monthly Investment | Assumed Paying Customers / Mo | Assumed CAC |
 |---|---:|---:|---:|
-| **TokenPilot Organic + Content (`Show HN`, technical blogs, share loop)** | $500 (founder/eng time amortized) | 4 | **$125** |
-| **Founder-Led Outbound (using TokenPilot audit links)** | $2,000 (SDR/founder outreach) | 4 | **$500** |
-| **Paid Search / LinkedIn Retargeting (post-PMF expansion)** | $4,500 | 3 | **$1,500** |
-| **Blended Steady-State CAC** | **$7,000** | **11** | **~$636** |
+| Organic TokenPilot + Engineering Content (`Show HN`, blogs) | `$500` *(amortized eng time)* | `4` | **`$125`** |
+| Founder / Sales Outbound (with `/report/:publicId` audits) | `$2,000` *(tools + SDR time)* | `4` | **`$500`** |
+| Targeted Paid Search / Retargeting *(post-PMF)* | `$4,500` | `3` | **`$1,500`** |
+| **Blended Steady-State CAC** | **`$7,000`** | **`11`** | **`$636.36`** |
 
-At **$636 blended CAC** and **$16,200 LTV**, $\text{LTV:CAC} \approx 25.5\times$ with a **1.4-month CAC payback period** ($636 / $450 monthly gross profit).
+## 4. Funnel Conversion Assumptions (`Report -> Lead -> Call -> Customer`)
 
----
+- **Lead Conversion Rate (Report $\rightarrow$ Email Lead):** **15%** (150 leads per 1,000 audits).
+- **Qualified High-Spend Share ($\ge \$1,000/\text{mo}$ savings tier):** **30%** of leads (45 qualified leads).
+- **Call Booking Rate:** **25%** of qualified leads book an architecture call (~11.25 calls).
+- **Sales Conversion Rate (Booked Call $\rightarrow$ Closed-Won Customer):** **25%** (~2.81 customers per 1,000 completed audits; **0.281%** end-to-end audit-to-customer conversion).
 
-## 3. Funnel Conversion Rates (Report $\rightarrow$ Call $\rightarrow$ Paid)
+## 5. Profitability Ratios
 
-| Funnel Stage | Assumed Conversion Rate | Volume per 1,000 Monthly Calculations |
-|---|---|---:|
-| Completed TokenPilot Calculations | 100% (baseline) | 1,000 |
-| Lead Capture / Saved Report (`email` submitted) | **15%** | 150 leads |
-| Qualified High-Spend Leads (`>$1,000/mo` savings CTA) | **30%** of leads | 45 qualified leads |
-| Booked Discovery / Architecture Call | **25%** of qualified | ~11 calls |
-| Closed-Won Meterline Customer | **25%** of booked calls | **~2.8 paying customers** |
+- **LTV / CAC Ratio:** $\frac{\$16,200}{\$636.36} \approx \mathbf{25.5\times}$ (healthy buffer even if real-world CAC doubles to `$1,500`, keeping LTV:CAC > `10×`).
+- **CAC Payback Period:** $\frac{\text{Blended CAC}}{\text{Monthly Gross Profit}} = \frac{\$636.36}{\$450} \approx \mathbf{1.41\text{ months}}$
 
-*(Overall calculation-to-customer conversion = $15\% \times 30\% \times 25\% \times 25\% \approx 0.28\%$, or ~1 paying customer per ~355 completed audits.)*
+## 6. Mathematical Path to $1,000,000 ARR in 18 Months
 
----
-
-## 4. What Must Be True to Reach $1M ARR in 18 Months
-
-Let target ARR = **$1,000,000** ($\approx \$83,333\text{ MRR}$):
-
-- **At $500/mo ACV ($6,000/yr):** Meterline needs **167 active paying customers** ($\frac{1,000,000}{6,000} = 166.7$).
-- **Or if moving slightly up-market to $1,000/mo ACV ($12,000/yr, targeting $15k+/mo spend teams):** Meterline needs **84 active paying customers** ($\frac{1,000,000}{12,000} = 83.3$).
-
-### Required Conditions for 167 Customers in 18 Months (Accounting for Churn)
-Assuming 2% monthly churn, gross new logos required over 18 months is **~195 customers** (averaging **11 new customers/month** by months 10–18):
-1. **Top-of-funnel scale:** TokenPilot + outbound must sustain **~3,500–4,000 completed audits/month** (or pair organic audits with direct outbound targeting Series A/B AI teams so call-to-close scales faster).
-2. **High-margin self-serve / semi-assisted onboarding:** Setup time per customer must stay under **2 engineering hours** via drop-in OpenAI-compatible SDK routing.
-3. **Zero double-counting credibility:** Engineers only book calls if TokenPilot's numbers survive internal sanity checks; trustworthy math is a prerequisite for the 25% call-booking rate.
+- **Customers Needed:**
+  $$\frac{\$1,000,000\text{ ARR}}{\$6,000\text{ ACV}} = 166.7 \rightarrow \mathbf{167\text{ active paying customers}}\ (\approx \$83,500\text{ MRR})$$
+- **Gross Acquisition & Sales Volume Required (Accounting for 2% Monthly Churn):** Retaining 167 active customers at month 18 requires **~195 gross closed-won logos** across 18 months (`~11` new customers/month at run rate). At a `25%` sales close rate and `25%` call booking rate, sales requires **`~780` architecture calls** from **`~3,120` qualified high-spend leads**, requiring roughly **`3,800–4,000` monthly TokenPilot audits** at steady state (or pairing organic audits with higher-ACV `$12,000/yr` enterprise routing contracts cutting target logos to `84`).

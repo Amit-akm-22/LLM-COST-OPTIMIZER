@@ -1,87 +1,175 @@
-# System Architecture — TokenPilot
+# Technical Architecture — Meterline LLM Cost Optimizer (`TokenPilot`)
 
-## 1. High-Level System Diagram
+## 1. System Overview
+
+The **Meterline LLM Cost Optimizer** (`TokenPilot`) is a client–server TypeScript web application split into a React 18 SPA frontend (`client/`), a stateless Express API (`server/`), and a Neon PostgreSQL database accessed via Prisma ORM. Optional plain-English workload extraction is isolated to a single server-side Groq API endpoint protected by strict Zod schemas and a transactional `$5.00/day` spend ceiling; all pricing lookups, benchmark gating, cost calculations, savings attributions, and recommendation logic execute deterministically in TypeScript.
+
+---
+
+## 2. Architecture Diagram
 
 ```mermaid
 flowchart LR
-  U[Visitor Browser\nReact + Vite + Tailwind] -->|POST /api/intake/parse| API[Express API\nHelmet + CORS + RateLimit + Zod]
-  U -->|POST /api/optimizer/analyze| API
-  U -->|POST /api/reports & /api/leads| API
+  U["User Browser"] --> FE["Frontend SPA (React 18, Vite, Tailwind v4)"]
+  FE -->|"Manual Edit / Preset"| WI["Workload Builder (WorkloadContext, localStorage)"]
+  FE -->|"POST /api/intake/parse"| AI["AI Intake Pipeline (Groq API, Daily Budget Guard)"]
 
-  API -->|Pre-flight Budget Check| BG[DailyAiUsage Guard\nHard <= $5.00/day Cap]
-  BG -->|Allowed| GROQ[Groq API\nStrict JSON Schema]
-  GROQ -->|Raw JSON| ZOD[Zod Schema Validator\nRejects invalid/extra keys]
-
-  API --> ENGINE[Deterministic Cost Engine\nPure TS, Zero Express/LLM Deps]
-  ENGINE --> CAT[Central Typed Model Catalogue\n+ Task Benchmark Matrix]
-
-  API --> DB[(Neon PostgreSQL\nvia Prisma ORM)]
-  API --> RESEND[Resend Email API\nNon-blocking Fallback]
+  WI -->|"POST /api/optimizer/analyze"| API["Backend Express API (Helmet, CORS, Rate Limit)"]
+  AI -->|"Validated Drafts Returned to User"| WI
+  API --> ZOD["Schema Validation (analyzeRequestSchema.strict)"]
+  ZOD --> CAT["Pricing Catalogue & Benchmark Tiers"]
+  CAT --> COST["Deterministic Cost Engine (pricingResolver, costEngine)"]
+  COST --> OPT["Sequential Optimization Engine (6 Disjoint Stages)"]
+  OPT --> REP["Optimization Results Report (KPIs, Charts, Tables)"]
+  OPT -->|"POST /api/reports"| DB[("Neon PostgreSQL (Prisma ORM / Memory Fallback)")]
+  API -->|"POST /api/leads"| EMAIL["Resend Email Delivery & Non-blocking Share URL"]
+  DB -->|"GET /api/reports/:publicId"| SHARE["Public Shareable URL & OG SVG"]
 ```
 
 ---
 
-## 2. End-to-End Data Flow
+## 3. Technology Stack and Reasoning
 
-1. **Input Acquisition (`/optimize`):**
-   - **Manual Path:** User enters workload lines via controlled forms (`WorkloadLineCard`). Form state syncs automatically to browser `localStorage` via `useWorkloadStore`.
-   - **Plain-English AI Path:** User submits natural text (`<= 2,500` chars) to `POST /api/intake/parse`.
-     1. Express applies IP rate limiting (`20/hour` on AI intake) and validates payload length with Zod.
-     2. `dailyBudgetGuard` atomically checks and reserves a conservative buffered estimate against the UTC day's `$5.00` hard cap (`DailyAiUsage`).
-     3. `intakeExtractor` invokes Groq with `response_format: { type: 'json_schema', strict: true }`, parses JSON, validates with `groqExtractionResponseSchema.strict()`, flags inferred/unknown fields, and returns editable drafts to the user.
-2. **Deterministic Cost Optimization (`POST /api/optimizer/analyze`):**
-   - Validates workload array with `analyzeRequestSchema`.
-   - Passes clean inputs and lever flags (`preferSameProvider`, `enableModelDowngrade`, `enableSmartRouting`, `enableCommittedCapacity`) to `analyzeWorkloads()` (`server/src/services/optimizer/costEngine.ts`):
-     - Resolves effective rates (context breakpoints `>272K` / `>200K`, DeepSeek Peak/Off-Peak, `null` enterprise rates).
-     - Computes unrounded intermediate costs sequentially with auditable `stageDetails`: Baseline ($C_0$) $\rightarrow$ Model Downgrade ($C_1$) $\rightarrow$ Prompt Caching ($C_2$) $\rightarrow$ Disjoint Batch Partition ($C_3$) $\rightarrow$ Real-Time Smart Routing ($C_4$) $\rightarrow$ Assumed 20% Committed Capacity ($C_5$).
-3. **Persistence & Shareable Reports (`POST /api/reports`, `GET /api/reports/:publicId`):**
-   - Saves an immutable `WorkloadReport`, linked `WorkloadLine` rows, and `PricingSnapshot` reference in Neon PostgreSQL using a 21-char CSPRNG `publicId`.
-   - Public GET endpoints pass records through `sanitizePublicReport()`, an explicit allowlist DTO that never queries or emits `Lead` data.
-   - `GET /api/reports/:publicId/og.svg` renders a dynamic `1200×630` Open Graph card, and `/api/reports/:publicId/share` serves crawler-ready Open Graph + Twitter/X meta tags.
-4. **Lead Capture & Email (`POST /api/leads`):**
-   - Stores email, optional company/role/spend band, and SHA-256 IP hash in `Lead` (with honeypot spam check and per-report deduplication).
-   - Calls Resend non-blockingly; if email fails or `RESEND_API_KEY` is unconfigured, the saved report URL is still returned cleanly.
+| Layer | Technology | Rationale |
+|---|---|---|
+| **Frontend UI** | React 18, Vite 7, TypeScript, Tailwind CSS v4 | Fast HMR, strict type checking (`tsc -b`), zero-runtime CSS theming (Light/Dark `.dark` strategy). |
+| **Charts & Forms** | Recharts, React Hook Form, Zod, Framer Motion, Axios | Clean horizontal savings visualization (`SavingsChart`), client validation before network calls, accessible animations, `60s` timeout for free-tier Render cold starts. |
+| **Backend API** | Node.js, Express 4, TypeScript (`NodeNext` ESM) | Lightweight HTTP JSON layer compiled to `server/dist/server.js` via `server/tsconfig.build.json`. |
+| **Validation & Security** | Zod `.strict()`, Helmet, CORS, `express-rate-limit` | Rejects extra/injected fields cleanly, enforces IP rate caps and origin allowlists. |
+| **ORM & Database** | Prisma ORM + Neon PostgreSQL (`DATABASE_URL`) | Persistent schema across `ModelCatalogue`, `PricingSnapshot`, `WorkloadReport`, `WorkloadLine`, `Lead`, and `DailyAiUsage`. |
+| **Optional Integrations** | Groq SDK (`openai/gpt-oss-120b`), Resend SDK | Free-tier AI JSON parsing and optional email delivery with zero hard dependency for core calculations. |
 
 ---
 
-## 3. Frontend & Backend Responsibilities
+## 4. Frontend Architecture
 
-- **Frontend (`client/`):** UX, accessibility, responsive layout, `localStorage` draft persistence, client-side Zod pre-validation, Recharts visualization, and displaying server-computed metrics. Contains **zero** pricing tables, optimization math, or secret keys.
-- **Backend (`server/`):** Security middleware (Helmet, origin-restricted CORS, IP rate limits), authoritative Zod validation, central verified pricing catalogue, pure TypeScript optimization engine, AI intake + `$5/day` spend cap, PostgreSQL persistence, OG SVG rendering, and Resend email delivery.
-
----
-
-## 4. Database Architecture (Neon PostgreSQL + Prisma)
-
-- `ModelCatalogue`: Canonical pricing entries, conditions, status, and verified dates.
-- `PricingSnapshot`: Versioned JSON snapshot linked by `WorkloadReport` so shared historical reports never drift when live prices are updated.
-- `WorkloadReport` & `WorkloadLine`: Normalized public cost calculations with zero PII columns.
-- `Lead`: Isolated table for email, company, role, spend band, price-drop preference, and email delivery telemetry.
-- `DailyAiUsage`: Keyed by UTC date (`YYYY-MM-DD`) to enforce the global `$5.00/day` AI spend ceiling inside database transactions.
-
----
-
-## 5. Bounding LLM Cost, Latency & Estimating API Spend
-
-- **How `$5/day` Hard Cap Works:** Before every Groq call, `dailyBudgetGuard.ts` reserves `2 ×` the conservative worst-case token cost (minimum `$0.005/call` floor) inside a Prisma transaction on `DailyAiUsage`. If `estimatedCostUsd + reserve > $5.00`, the call is rejected with HTTP `429` before any network request leaves the server.
-- **Limitation of Estimating API Cost:** Groq's free-tier API returns token counts (`usage.total_tokens`), not an invoice amount, and Groq rate/price tiers can change without notice. Therefore, our tracker enforces a **conservative worst-case upper bound** (`$0.80/1M` input, `$4.00/1M` output × `2` safety factor) rather than claiming exact provider billing reconciliation.
-- **Latency Bounds:** Groq calls enforce a `15,000ms` timeout and max `1,200` output tokens; Axios client uses a `25,000ms` timeout to absorb Render's ~60s cold-start wakeup gracefully, paired with a proactive `/api/health` warmup ping when `/optimize` mounts.
+- **Routing (`client/src/App.tsx`):**
+  - `/` (`LandingPage.tsx`): Spacious full-viewport hero section, 3-step summary, 6 supported provider tiles, and CTA.
+  - `/optimize` (`OptimizerPage.tsx`): Unified 3-step workspace (Step 1 Optional AI Intake, Step 2 Manual Workload Configuration & Scenario Toggles, Step 3 Inline Calculation Output Report).
+  - `/pricing` (`PricingMethodologyPage.tsx`): 6-stage pipeline breakdown and filterable 19-model pricing table.
+  - `/about` (`AboutPage.tsx`): Engineering principles and FAQ accordion.
+  - `/results` (`ResultsPage.tsx`): Dedicated report view reading shared state.
+  - `/report/:publicId` (`PublicReportPage.tsx`): Public, read-only snapshot fetched by `publicId` with dynamic Open Graph meta tags.
+- **State Management:**
+  - `WorkloadProvider` / `useWorkloadStore` (`client/src/context/WorkloadContext.tsx`, `client/src/hooks/useWorkloadStore.ts`): Single shared React Context syncing `workloads`, toggle flags (`preferSameProvider`, `enableModelDowngrade`, `enableSmartRouting`, `enableCommittedCapacity`), `lastAnalysis`, and `lastPublicId` with `localStorage`. Any edit clears stale `lastAnalysis` and `lastPublicId` consistently across views.
+  - `ThemeProvider` / `useTheme` (`client/src/context/ThemeContext.tsx`): Persists `'dark'` (default) or `'light'` in `tokenpilot.theme.v1`.
+- **Separation of Concerns:** The frontend stores zero pricing tables, model benchmark scores, optimization math, or secret API keys (`client/src/services/api.ts` communicates exclusively with backend JSON endpoints).
 
 ---
 
-## 6. Security & Privacy Decisions
+## 5. Backend Architecture
 
-- `GROQ_API_KEY`, `RESEND_API_KEY`, and `DATABASE_URL` exist strictly in `server/.env`.
-- Helmet headers, strict `CLIENT_ORIGIN` CORS allowlist, `100kb` JSON body ceiling, and tiered IP rate limits (`120/15m` general, `20/hr` AI intake, `12/hr` leads).
-- Honeypot (`website`) spam trap on lead submissions and SHA-256 hashed IPs (never storing raw visitor IPs).
-- Strict separation of `Lead` and `WorkloadReport` tables + `sanitizePublicReport()` allowlist guarantee no PII ever leaks on public URLs or OG images.
+- **App Boot (`server/src/server.ts`, `server/src/app.ts`):** Sets `trust proxy = 1` (for accurate client IPs behind Render/reverse proxies), mounts Helmet, CORS, `100kb` JSON parser, root `/` JSON health metadata, general `/api` rate limiter, and `apiRoutes.ts`.
+- **API Endpoints (`server/src/routes/apiRoutes.ts`):**
+  - `GET /api/health` — Live DB connectivity status (`connected` / `unconfigured` / `error`), `aiEnabled` flag, and UTC `$5/day` AI budget status.
+  - `GET /api/models` & `GET /api/models/providers` — Canonical verified pricing catalogue + `knownGaps`.
+  - `GET /api/intake/budget` & `POST /api/intake/parse` — Daily AI spend status and Groq plain-English JSON parser (`aiIntakeLimiter`: `20/hr`).
+  - `POST /api/optimizer/analyze` — Deterministic cost optimization engine execution.
+  - `POST /api/reports`, `GET /api/reports/:publicId`, `GET /api/reports/:publicId/og.svg`, `GET /api/reports/:publicId/share` — Persistence, sanitized DTO retrieval, `1200×630` SVG OG image generation, and crawler HTML meta page.
+  - `POST /api/leads` — Lead capture (`leadCaptureLimiter`: `12/hr`) with optional Resend email delivery.
 
 ---
 
-## 7. Scaling to 10,000 Reports / Day
+## 6. Database Architecture and Data Models
 
-At 10,000 reports/day (~0.12 avg req/sec, ~1–2 req/sec peak):
-1. **Compute:** Move Express API off Render free tier to always-on horizontal Node containers behind a load balancer; the stateless optimizer engine is CPU-light (<2ms per request) and scales linearly.
-2. **Database:** Upgrade Neon to pooled Launch/Scale compute (eliminating 5-min auto-suspend) and add a composite index on `(email, reportId)` in `Lead` plus Redis caching for `GET /api/reports/:publicId` (immutable reports have a 100% cache-hit potential via CDN/Redis).
-3. **AI Intake:** Switch from free-tier Groq limits to a paid inference tier with higher TPM/RPM or async queue workers, and cache common normalized workload descriptions via hashed prompt cache in Redis.
-4. **OG Images & Emails:** Offload Resend emails to a background job queue (e.g., BullMQ/Inngest) and cache rendered OG images at the CDN edge (`Cache-Control: public, max-age=86400`).
+Defined in `server/prisma/schema.prisma`:
+- **`ModelCatalogue`**: Canonical store of model specs, multi-tier prices (`input`, `output`, `cachedInput`, `cacheWrite5m`, `cacheWrite1h`, `cacheStorage`, `batchInput`, `batchOutput`, `batchCachedInput`, `peakInput`, `peakOutput`, `peakCachedInput`), long-context multipliers, booleans (`supportsCaching`, `supportsBatch`, `allowsBatchWithCaching`), and verification dates.
+- **`PricingSnapshot`**: Captures `versionTag` + `catalogueJson` whenever reports are saved so shared reports remain faithful to historical rates.
+- **`WorkloadReport`** & **`WorkloadLine`**: Persist scenario flags, aggregate costs/savings, full `breakdownJson`, and line-item token inputs linked to a CSPRNG `publicId`. Contains zero PII.
+- **`Lead`**: Isolated CRM/email table storing lowercase `email`, optional `companyName`, `role`, `monthlySpendBand`, `notifyPriceDrops`, `emailSent`, `emailError`, and one-way `ipHash`.
+- **`DailyAiUsage`**: Keyed by `dateKey` (`YYYY-MM-DD` UTC), storing `callCount`, `estimatedTokens`, and `estimatedCostUsd`.
+
+*(Fallback: `MemoryReportRepository` and `MemoryBudgetStore` are used automatically in local dev/tests when `DATABASE_URL` is absent; production throws explicitly if `DATABASE_URL` is missing when attempting to persist reports/leads.)*
+
+---
+
+## 7. AI Intake Pipeline
+
+1. Visitor submits `description` (`10..2,500` chars) from `PlainEnglishIntake.tsx` to `POST /api/intake/parse`.
+2. `intakeParseRequestSchema.strict()` validates string bounds.
+3. `dailyBudgetGuard.ts` opens an atomic ledger reservation (`2 ×` conservative cost bound, minimum `$0.005/call`) before any network request leaves the server.
+4. `intakeExtractor.ts` calls Groq (`temperature: 0.1`, `max_tokens: 1200`, `timeout: 15,000ms`) with `response_format: { type: 'json_schema', strict: true }` (falling back to `json_object` on HTTP `400`).
+5. `parseAndNormalizeGroqJson()` validates JSON with `groqExtractionResponseSchema.strict()`, checks model IDs/aliases against `findModelById()` without substituting unknown models (`isUnknownModel: true`, `modelId: ''`), sets missing volumes/percentages to `0` while populating `estimatedFields`, `unknownFields`, and `explicitFields`, and returns editable drafts to the frontend for user confirmation before any calculation runs.
+
+---
+
+## 8. Workload Normalization and Schema Validation
+
+- Client-side Zod validation (`workloadLineClientSchema` in `client/src/utils/formatters.ts`) enforces non-negative integers, finite bounds, and verified model IDs before posting.
+- Authoritative server-side Zod validation (`workloadLineSchema` & `analyzeRequestSchema.strict()` in `server/src/validators/schemas.ts`) rejects negative numbers, `NaN`/`Infinity`, out-of-range shares (`0..100`), extra object keys, unknown `modelId`s, and `provider`/`modelId` mismatches with HTTP `400`.
+
+---
+
+## 9. Pricing Catalogue Architecture
+
+`server/src/data/modelCatalogue.ts` exports `MODEL_CATALOGUE` (`19` entries, `PRICING_CATALOGUE_VERSION = '2026-12-15.v2'`). Features explicit nullable fields (preventing unpublished prices from defaulting to `0`), status classification (`active`, `preview`, `deprecated`, `enterprise_contact_sales`), caching minimums, non-stacking flags (`allowsBatchWithCaching`), DeepSeek time-window pricing (`off_peak` / `peak` / `blended`), and long-context threshold multipliers (`>272K` / `>200K`). `server/prisma/seed.ts` seeds PostgreSQL directly from this typed catalogue.
+
+---
+
+## 10. Deterministic Cost Engine
+
+Implemented cleanly across pure TypeScript functions (`pricingResolver.ts`, `costEngine.ts`):
+- Exact monthly token computation: `monthlyInputTokens = requestsPerMonth * avgInputTokens`; `monthlyOutputTokens = requestsPerMonth * avgOutputTokens`.
+- `resolveEffectiveRates()` applies DeepSeek `off_peak` / `peak` (2×) / `blended` (`35/168 = 20.83%` peak weekly share) schedules and long-context tier multipliers (`>272K` OpenAI `2×/1.5×`; `>200K` Gemini `2×/1.5×`).
+- `computeBaselineTokenCost()` calculates unrounded USD totals: `(monthlyInputTokens / 1e6) * inputPerM + (monthlyOutputTokens / 1e6) * outputPerM`. Full precision is retained internally across every stage (`cleanFloat(..., 12)`), and formatting/rounding occurs only at presentation.
+
+---
+
+## 11. Sequential Optimization Pipeline
+
+`analyzeSingleWorkload()` processes each workload strictly in six sequential, non-overlapping stages so every token segment receives at most one rate:
+1. **Baseline Spend (`C_0`):** Uncached baseline on current model (unavailable/`null` for Contact-Sales models).
+2. **Model Downgrade (`C_1`):** `selectDowngradeAndTopThree()` filters `active` GA models matching context window, optional `preferSameProvider`, and `capabilityScore >= getPrimaryRequiredScore(taskType, qualityRequirement)`, picking the lowest total monthly cost on the workload's actual token mix (or keeping current model if none cheaper or downgraded toggle is off).
+3. **Prompt Caching (`C_2`):** `evaluatePromptCaching()` applies `85%` hit / `15%` write-refresh amortization strictly when `supportsCaching`, `cachedInputPerM !== null`, and `avgInputTokens * (prefixShare/100) >= minCacheTokens`. Zero savings applied to output tokens.
+4. **Batch Processing (`C_3`):** `computeDisjointPartitionCost()` splits inputs into 4 mutually exclusive segments—`realtimeUncached`, `realtimeCached`, `batchUncached`, `batchCached`—and outputs into 2 segments (`realtimeOut`, `batchOut`), preventing double-counting on the intersection slice using conservative/non-stacking rules.
+5. **Smart Routing (`C_4`):** `simulateSmartRouting()` routes a task-specific share of real-time (`1 - batchShare`) traffic (`25%–40%` depending on `taskType`) ONLY when an eligible active GA model is strictly cheaper on standard and post-caching parity costs, pricing both portions independently (`primarySliceCost + routedSliceCost`). Equal-priced or costlier candidates yield `$0`.
+6. **Committed Capacity (`C_5`):** When enabled, applies the assignment's hypothetical flat `20%` discount once to post-routing spend `C_4`, with explicit disclaimer disclosure.
+
+---
+
+## 12. Results Generation
+
+`analyzeWorkloads()` aggregates totals across priced workloads (`currentMonthlyCost`, `optimizedMonthlyCost`, `monthlySavings`, `annualSavings`, `percentageReduction`, `savingsByLever`), computes conditional `ctaTier` (`enterprise_high_savings` `>$1,000/mo`, `already_efficient` `<$50/mo` or `<5%`, else `balanced`), attaches `actionableRecommendations` strictly for positive-saving levers (plus migration warnings for deprecated `gpt-4.1`), and populates `nonApplicableLevers` explanations for `$0` levers.
+
+---
+
+## 13. Email and Lead Capture Flow
+
+`POST /api/leads` runs `leadCaptureLimiter` (`12/hr`), validates inputs with `createLeadSchema.strict()` (including empty-string honeypot `website`), ensures email-to-report deduplication, calls `sendReportEmail()` via Resend non-blockingly, hashes caller IP (`SHA-256`), and stores metadata in `Lead`. If `RESEND_API_KEY` is missing or Resend returns an error, the HTTP response still returns `201` with `reportUrl` and a non-blocking explanation so users can copy the URL immediately.
+
+---
+
+## 14. Public Report Sharing
+
+`POST /api/reports` creates a `WorkloadReport` row keyed by a 21-character CSPRNG `publicId`. `GET /api/reports/:publicId` maps the record exclusively through `sanitizePublicReport()` (`server/src/services/reports/publicSanitizer.ts`), guaranteeing no `Lead`, email, company name, role, or `ipHash` fields can appear in JSON responses, SVG Open Graph images (`/og.svg`), or crawler HTML metadata pages (`/share`).
+
+---
+
+## 15. Security and Abuse Prevention
+
+- Secrets (`GROQ_API_KEY`, `RESEND_API_KEY`, `DATABASE_URL`) remain strictly on the server; client code contains zero credentials.
+- Express mounts Helmet security headers, strict normalized origin CORS (`CLIENT_ORIGIN` + `PUBLIC_APP_URL`), `100kb` payload limit, and three rate-limit tiers (`120/15m` API-wide, `20/hr` Groq intake, `12/hr` leads).
+- Strict `.strict()` Zod schemas block unexpected property injection on all write/AI routes; `escapeHtml()` sanitizes dynamic strings in SVG/HTML share generators; IPs are SHA-256 hashed before persistence.
+
+---
+
+## 16. Error Handling and Fallback Behavior
+
+- Centralized Express `errorHandler` maps `ZodError` (`400`), `AiIntakeError` (`429`/`502`/`503`/`504` with `manualFallbackAvailable: true`), CORS rejections (`403`), and generic non-dev `500`s.
+- If Groq is unconfigured, timed out (`15s`), rate-limited (`429`), or over the `$5/day` cap, `PlainEnglishIntake` displays an informative warning banner while full manual entry and deterministic analysis remain operational.
+- Frontend Axios client sets a `60,000ms` timeout and distinguishes local dev network failures from Render free-tier cold-start delays in production (`extractApiError`).
+
+---
+
+## 17. Scaling to 10,000 Reports per Day
+
+At 10,000 reports/day (~`0.12` avg req/sec; ~`1–3` req/sec peak), the stateless optimization math (`<2ms`/request) is trivial compared to cold starts, DB connections, and third-party API quotas.
+
+| Area | Currently Implemented | Proposed Future Improvements for 10K/Day |
+|---|---|---|
+| **Compute Hosting** | Single Render Free Node web service (`trust proxy = 1`; cold-start sleep). | Move to always-on horizontal Node containers (2+ instances behind load balancer) to eliminate 30–50s cold starts. |
+| **Database & Indexes** | Single indexes on `createdAt`, `email`, `reportId`, unique `publicId`, transactional `DailyAiUsage`. | Upgrade Neon from Free auto-suspend to pooled Compute + PgBouncer pooling; add composite index `@@index([email, reportId])` on `Lead`. |
+| **Caching** | Immutable `PricingSnapshot` versioning + `Cache-Control: public, max-age=3600` on `/og.svg`. | Cache `GET /api/models` in-memory/CDN and cache immutable `GET /api/reports/:publicId` responses in Redis/CDN edge (`immutable`). |
+| **Rate Limits & Abuse** | In-memory `express-rate-limit` + Prisma `DailyAiUsage` transaction cap. | Back `express-rate-limit` with a shared Redis store across horizontal instances and add Cloudflare Turnstile if bot traffic spikes. |
+| **Email Delivery** | Synchronous non-blocking Resend call during `POST /api/leads`. | Offload Resend sending to an async job queue (BullMQ / Inngest) with exponential backoff retries; upgrade off Resend 100/day free cap. |
+| **AI Provider Quotas** | 15s timeout + `json_object` fallback + conservative `$5/day` cap (`groq free tier`). | Upgrade to Groq paid developer tier or multi-provider failover, and hash/cache normalized intake prompts in Redis to cut duplicate LLM calls. |

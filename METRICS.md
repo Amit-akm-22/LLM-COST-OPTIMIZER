@@ -1,35 +1,36 @@
 # Product & Growth Metrics (`METRICS.md`)
 
-Because TokenPilot is an episodic financial audit and lead-generation tool—engineering teams may only run a cost audit once a quarter or ahead of a major launch—**Daily Active Users (DAU) is the wrong North Star**. Optimizing for DAU would encourage noisy notifications or chat bloat rather than helping teams ship cheaper LLM architectures.
+> **Instrumentation Status Note:** Current backend storage persists `WorkloadReport`, `WorkloadLine`, `Lead`, and `DailyAiUsage` tables in PostgreSQL. Dedicated analytics event emitters (`workload_created`, `ai_intake_completed`, etc.) listed in Section 3 are specified below as the initial instrumentation plan, not currently wired to an external telemetry sink in source code.
 
----
+## 1. North Star Metric (Non-DAU)
 
-## 1. North Star Metric
+**Qualified Shareable Optimization Reports Generated per Week (`monthlySavings >= $250/mo`)**
 
-**Qualified Shareable Audits Generated per Week (with Verified ≥ $250/mo Addressable Savings)**
+*Why not DAU:* Cost optimization is an episodic decision made ahead of product launches, quarterly planning, or invoice spikes—not a daily habit. Tracking DAU incentivizes noisy UI fluff, whereas weekly reports with substantial identified savings shared internally confirm both calculation credibility and real commercial buyer intent.
 
-*Why this metric:* A calculation followed by saving/sharing a `/report/:publicId` URL proves two things simultaneously: (1) the user trusted the deterministic numbers enough to circulate them with teammates or leadership, and (2) the workload represents real production spend rather than idle toy testing.
+## 2. Three Supporting Input Metrics
 
----
+1. **Workload Calculation Completion Rate:** `%` of `/optimize` sessions that execute `POST /api/optimizer/analyze` (tracks AI intake + manual builder friction).
+2. **Report Save / Share Rate:** `%` of calculated analyses persisted via `POST /api/reports` or `POST /api/leads` (tracks trust in breakdown tables and top-3 recommendations).
+3. **High-Spend Qualified Lead Conversion Rate:** `%` of reports exceeding `$1,000/month` savings (`ctaTier === 'enterprise_high_savings'`) converting to email submissions (`monthlySpendBand >= $2,500/mo`).
 
-## 2. Three Input Metrics
+## 3. Initial Event Instrumentation Plan
 
-1. **Workload Intake Completion Rate (`% of /optimize visitors who run analyze`):** Measures whether plain-English AI extraction + manual form UX gets teams through token estimation without friction.
-2. **Report Save / Share Rate (`% of completed results saved via /api/reports or email`):** Measures whether the results dashboard, top-3 comparisons, and Recharts breakdown feel credible enough to keep and share.
-3. **High-Savings Lead Conversion Rate (`% of >$1,000/mo audits converting to booked Meterline call`):** Measures how effectively the primary Meterline value proposition turns high-spend auditors into commercial pipeline.
+| Event Name | Trigger Condition | Non-PII Properties Logged |
+|---|---|---|
+| `workload_created` | User adds/duplicates workload or applies AI drafts | `source` (`manual`\|`ai`\|`preset`), `provider`, `task_type` |
+| `ai_intake_completed` | `POST /api/intake/parse` finishes or falls back | `status` (`ok`\|`rate_limited`\|`budget_capped`\|`error`), `draft_count`, `unknown_model_count` |
+| `optimization_report_generated` | `POST /api/optimizer/analyze` returns result | `workload_count`, `baseline_band`, `savings_pct_band`, `cta_tier` |
+| `share_link_created` | `POST /api/reports` persists snapshot | `public_id`, `workloads_count`, `prefer_same_provider` |
+| `lead_submitted` | `POST /api/leads` saves new contact | `monthly_spend_band`, `notify_price_drops`, `has_report` |
+| `report_email_sent` | Resend email dispatch completes | `email_sent` (`boolean`), `error_present` (`boolean`) |
 
----
+*(Note: Never log raw user prompts, email addresses, or company names inside funnel event streams.)*
 
-## 3. What to Instrument First
+## 4. Measurement Strategy
 
-Before building fancy analytics dashboards, instrument **four server-side funnel events** (zero third-party tracking bloat):
-1. `intake_parsed` (AI success vs. manual fallback triggered, so we catch Groq rate limits or prompt regressions immediately).
-2. `analysis_completed` (anonymized provider mix, total baseline spend bucket, total savings bucket, `ctaTier` — never logging prompt text or PII).
-3. `report_shared` (`publicId` created).
-4. `lead_captured` (`monthlySpendBand`, `notifyPriceDrops`, `emailSent` success/failure).
+Route backend controller hooks (`parseIntake`, `analyze`, `createReport`, `createLead`) to lightweight structured stdout JSON logs (`logEvent`) or an internal Postgres funnel table—requiring zero heavy third-party tracking scripts—and review conversion cohorts weekly on UTC Mondays.
 
----
+## 5. Change-Direction Threshold (Assumptions)
 
-## 4. Pivot / Direction-Change Metric
-
-If **`Report Save / Share Rate` stays below 8% across 200+ completed analyses** (or **`intake_parsed` $\rightarrow$ `analysis_completed` drops below 40%**), we should pivot product direction: specifically, engineers either find manual token estimation too tedious (requiring direct CSV/OpenAI usage-export log upload instead of manual guesses) or distrust generic benchmark tiers (requiring side-by-side sample prompt output quality previews).
+If across **200+ completed reports**, **Report Save / Share Rate stays `< 8%`** OR **Qualified Lead Conversion stays `< 3%`** (assuming normal top-of-funnel developer traffic), pivot product scope: either engineers distrust benchmark-tier estimates without live prompt output diffs, or teams need direct OpenAI/Anthropic CSV usage-log imports rather than manual/text entry.

@@ -1,73 +1,105 @@
-# Automated Test Documentation (`TESTS.md`)
+# Automated Test Suite Documentation (`TESTS.md`)
 
-TokenPilot uses **Vitest** and **Supertest** (`29` automated test cases total: `16` in `optimizer.test.ts`, `7` in `aiIntake.test.ts`, `4` in `apiPrivacy.test.ts`, `2` in `formatters.test.ts`) to verify the deterministic cost optimization engine, AI intake schema enforcement, daily `$5/day` budget guard, public report privacy, lead validation, and client formatters.
+## 1. Testing Strategy
+
+TokenPilot concentrates automated testing on deterministic invariants where silent errors would undermine financial credibility: exact token arithmetic, model ID preservation, provider pricing edge cases (`null` Enterprise pricing, Peak vs. Off-Peak schedules, long-context tiers), non-overlapping discount partitioning, strict schema rejection of malformed LLM/HTTP payloads, public report PII isolation, and shared frontend state integrity.
 
 ---
 
-## How to Run Tests
+## 2. Test Environment & 3. Test Framework and Libraries
 
-From the repository root:
+- **Test Runner:** Vitest (`server`: `v3.0.9` / `vitest run` v3.2.7; `client`: `vitest run`)
+- **HTTP Integration Assertions:** Supertest `^7.0.0` wrapping Express `createApp()` with dependency-injected in-memory repositories (`MemoryReportRepository`, `createMemoryBudgetStore`) so test runs require zero live Postgres, Groq, or Resend network calls.
+- **Validation:** Zod schemas tested across both server and client suites.
+- **Runtime Environment:** Node test environment (`vitest.config.ts`).
+
+---
+
+## 4. How to Run All Tests
+
+Run all server and client suites from the repository root:
 
 ```bash
 npm run test
 ```
 
-Or run each workspace individually:
+Run workspace suites individually:
 
 ```bash
 npm --prefix server run test
 npm --prefix client run test
 ```
 
+*(Watch mode during server development: `npm --prefix server run test:watch`)*
+
 ---
 
-## Test Inventory
+## 5. Test Coverage by Module (`33` Total Tests Across `6` Test Files)
 
-### 1. Deterministic Cost Engine Regression Suite (`server/tests/optimizer.test.ts`)
+### A. Deterministic Cost Engine (`server/tests/optimizer.test.ts` — `16` tests)
 
-| # | Test Name | What It Covers |
+| # | Test Name | What It Verifies |
 |---:|---|---|
-| 1–3 | `computes exact 15M input / 5M output tokens and preserves GPT-4.1 baseline ($70.00/mo)` | Verifies `10,000 × 1,500 = 15,000,000` input tokens, `10,000 × 500 = 5,000,000` output tokens, exact `gpt-4.1` baseline (`$70.00/mo`), and inferred quality tracking. |
-| 4 | `rejects unknown models rather than silently substituting another model` | Proves `analyzeWorkloads` throws `Unknown model ID` when given an unverified/unmatched model. |
-| 5–6 | `produces $0 caching & $0 batch savings at 0% shares and never recommends them as immediate wins` | Verifies `$0` caching/batch savings at `0%` shares, verifies `actionableRecommendations` omits both, and verifies `nonApplicableLevers` explains why. |
-| 7 | `computes smart routing costs separately across actual primary and routed traffic portions` | Verifies `primarySharePercent + routedTrafficSharePercent = 100` (`65% / 35%`) and `primarySliceCost + routedSliceCost === afterRoutingCost`. |
-| 8 | `applies the hypothetical 20% Meterline committed capacity discount with explicit disclosure` | Confirms `0.80` multiplier and assignment assumption disclaimer text. |
-| 9 | `guarantees no double-counting across overlapping caching, batching, routing, and Groq non-stacking` | Proves exact lever sum reconciliation and verifies Groq non-stacking (`openai/gpt-oss-120b` at `$0.33/$0.71/$0.17`). |
-| 10 | `selects cheapest eligible model using actual input/output token mix and enforces quality gates` | Proves output-heavy mix chooses `ministral-3-3b`, `must_stay_frontier` stays strictly `score === 3`, and deprecated `gpt-4.1` is never recommended as a target. |
-| 11 | `enforces caching minimum token thresholds and handles enterprise null pricing + DeepSeek rules` | Verifies Haiku `4,096`-token minimum, `llama-3.1-8b-instant` `null` safety, DeepSeek peak rates (`2×`) + `$0` batch, and all 19 catalogue entries. |
-| 12 | `10. enforces unsupported caching ($0) on Ministral 3 3B and Mistral Small 4` | Proves `ministral-3-3b` (`cached: null` per official Mistral table) produces exact `$0` caching savings. |
-| 13 | `11. Scenario 1: Google Gemini 3.5 Flash ... honors 4,096-token cache min` | Verifies `40,000 × 2,500 = 100M` in, `40,000 × 500 = 20M` out (`$330.00` baseline) and `$0` caching below 4,096-token floor (`1,000` prefix). |
-| 14 | `12. Scenario 3: produces exactly $0 savings across disabled downgrade, routing, and committed capacity` | Verifies toggleable lever isolation yields exact `$70.00` optimized cost and `$0` savings. |
-| 15 | `13. Scenario 4: equal-priced models (Mistral Small 4 vs DeepSeek Flash) yield $0 routing even with 40% repeated prefix` | Proves equal `$0.15/$0.60` models never invent routing savings via unmatched cache arbitrage. |
-| 16 | `14. Scenario 5: aggregates three multi-provider workloads independently without cross-contamination` | Verifies Anthropic, Google, and OpenAI workloads aggregate cleanly without cross-workload bleed. |
-| 17 | `15. 100 req × 100 in / 100 out (GPT-5.4 -> Mistral Small 4, 35% prefix, 25% batch): preserves full sub-cent precision and exact lever reconciliation` | Verifies `$0.175` baseline, `$0.0075` downgrade, `$0` caching (`null` rate), `$0.0009375` batch savings, `$0.0013125` committed discount, and exact reconciliation. |
-| 18 | `16. never routes to a more expensive model (e.g., Peak DeepSeek or flagship candidates)` | Guarantees more expensive targets (Peak DeepSeek `$0.30/$1.20`, GPT-5.4) produce `$0` routing savings and are never recommended. |
-| 19 | `17. genuinely cheaper routed model produces exact mathematical savings and recalculates committed capacity cleanly` | Proves `DeepSeek V4 Pro -> DeepSeek Flash` `65%/35%` routing saves exact `$22.68` (`$63.12` post-routing $\rightarrow$ `$50.496` post-20% committed) with total reconciliations. |
+| 1 | `1 & 2 & 3. computes exact 15M input / 5M output tokens and preserves GPT-4.1 baseline ($70.00/mo)` | `10,000 × 1,500 = 15M` input & `10,000 × 500 = 5M` output tokens; preserves exact `gpt-4.1` baseline (`$70.00/mo`) and inferred quality tag. |
+| 2 | `4. rejects unknown models rather than silently substituting another model` | Throws `Unknown model ID` error when passed an unlisted model ID instead of substituting. |
+| 3 | `5 & 6. produces $0 caching & $0 batch savings at 0% shares and never recommends them as immediate wins` | Verifies `$0` savings at `0%` prefix/batch share, confirms exclusion from `actionableRecommendations`, and verifies explanatory `nonApplicableLevers`. |
+| 4 | `7. computes smart routing costs separately across actual primary and routed traffic portions` | Verifies `65% / 35%` agentic routing split and checks `primarySliceCost + routedSliceCost === afterRoutingCost`. |
+| 5 | `8. applies the hypothetical 20% Meterline committed capacity discount with explicit disclosure` | Verifies exact `0.80` post-routing factor (`20%` savings) and presence of assignment assumption disclosure. |
+| 6 | `9. guarantees no double-counting across overlapping caching, batching, routing, and Groq non-stacking` | Confirms sum of stage savings equals `totalSavings`, tests 75% prefix + 60% batch OpenAI mix, and verifies Groq `gpt-oss-120b` (`$0.33/$0.71/$0.17`) non-stacking intersection. |
+| 7 | `selects cheapest eligible model using actual input/output token mix and enforces quality gates` | Proves output-heavy mix chooses `ministral-3-3b`, `must_stay_frontier` stays strictly `score === 3`, and deprecated `gpt-4.1` is excluded from target suggestions. |
+| 8 | `enforces caching minimum token thresholds and handles enterprise null pricing + DeepSeek rules` | Verifies Haiku `4,096`-token minimum, `llama-3.1-8b-instant` `null` safety (`$0` savings, unpriced flag), DeepSeek Peak (`2×`) + `$0` batch, and `MODEL_CATALOGUE.length === 19`. |
+| 9 | `10. enforces unsupported caching ($0) on Ministral 3 3B and Mistral Small 4` | Verifies `ministral-3-3b` (`cached: null`) yields `$0` caching savings even with `80%` repeated prefix. |
+| 10 | `11. Scenario 1: Google Gemini 3.5 Flash ... honors 4,096-token cache min` | Verifies `40,000 × 2,500 = 100M` in (`$150`) + `40,000 × 500 = 20M` out (`$180`) = `$330.00` baseline, `$0` caching below 4,096 tokens, and `6` stage entries. |
+| 11 | `12. Scenario 3: produces exactly $0 savings across disabled downgrade, routing, and committed capacity` | Disables optional levers and verifies optimized cost remains exact `$70.00` with `$0` savings. |
+| 12 | `13. Scenario 4: equal-priced models (Mistral Small 4 vs DeepSeek Flash) yield $0 routing even with 40% repeated prefix` | Proves identical `$0.15/$0.60` input/output models cannot invent phantom routing savings via cache arbitrage. |
+| 13 | `14. Scenario 5: aggregates three multi-provider workloads independently without cross-contamination` | Verifies multi-workload aggregation matches sum of individual Anthropic, Google, and OpenAI analyses cleanly. |
+| 14 | `15. 100 req × 100 in / 100 out (GPT-5.4 -> Mistral Small 4, 35% prefix, 25% batch): preserves full sub-cent precision and exact lever reconciliation` | Verifies sub-cent full floating-point precision (`$0.175` baseline, `$0.0075` downgrade, `$0` cache, `$0.0009375` batch savings, `$0.0013125` committed, exact sum reconciliation). |
+| 15 | `16. never routes to a more expensive model (e.g., Peak DeepSeek or flagship candidates)` | Guarantees costlier candidates (Peak DeepSeek `$0.30/$1.20`, GPT-5.4) yield `$0` routing savings. |
+| 16 | `17. genuinely cheaper routed model produces exact mathematical savings and recalculates committed capacity cleanly` | Verifies DeepSeek V4 Pro $\rightarrow$ DeepSeek Flash `65%/35%` routing (`$85.80 -> $63.12` saving `$22.68`, then `20%` committed `-> $50.496`). |
 
-### 2. AI Intake & Budget Protection (`server/tests/aiIntake.test.ts`)
+### B. AI Intake Schema Validation & Budget Guard (`server/tests/aiIntake.test.ts` — `7` tests)
 
-| # | Test Name | What It Covers |
+| # | Test Name | What It Verifies |
 |---:|---|---|
-| 17 | `1. preserves exact GPT-4.1 model and exact 10k x 1500/500 volumes without substituting GPT-5.4` | Verifies Groq extraction preserves `gpt-4.1`, `10,000`, `1,500`, `500`, and marks inferred `qualityRequirement`. |
-| 18 | `2. flags unknown models explicitly instead of silently substituting another model` | Proves unlisted models return `isUnknownModel: true`, `modelId: ""`, and an explicit user selection prompt. |
-| 19 | `3. rejects invalid JSON and unexpected schema fields cleanly` | Rejects malformed JSON and unexpected LLM-injected properties (`inventedPriceUsd`). |
-| 20 | `4. enforces hard $5/day AI spend cap and maps rate limits/timeouts cleanly` | Confirms `DAILY_BUDGET_EXCEEDED` `429` blocks calls at `$5.00/day` and maps upstream rate limits cleanly. |
-| 21 | `5. extracts explicit repeated-prefix (40%) and batchable (30%) percentages separately from inferred fields` | Verifies exact `40%` / `30%` preservation and clean separation of `explicitFields` vs `estimatedFields`. |
-| 22 | `6. instructs semantic mapping for repeated system instructions & 24h deferrable requests and preserves decimals/explicit 0%` | Verifies prompt mapping phrases, decimal `%` preservation (`37.5%`), and explicit `0%` handling. |
-| 23 | `7. defaults missing (null) percentages and volumes to 0 cleanly, marks them inferred/unknown, and rejects >100% shares` | Confirms `null` defaults to `0` inside `estimatedFields`/`unknownFields` and Zod rejects out-of-range percentages. |
+| 1 | `1. preserves exact GPT-4.1 model and exact 10k x 1500/500 volumes without substituting GPT-5.4` | Valid Groq JSON passes strict validation, preserves `gpt-4.1` & exact counts, flags inferred `qualityRequirement`. |
+| 2 | `2. flags unknown models explicitly instead of silently substituting another model` | Unknown models set `isUnknownModel: true`, `modelId: ""`, and emit a clarification prompt. |
+| 3 | `3. rejects invalid JSON and unexpected schema fields cleanly` | Invalid JSON syntax and unexpected properties (`inventedPriceUsd`) throw `AiIntakeError`. |
+| 4 | `4. enforces hard $5/day AI spend cap and maps rate limits/timeouts cleanly` | Blocks Groq execution with HTTP `429` once `$5.00/day` budget cap is exhausted and maps `429` upstream rate limits cleanly. |
+| 5 | `5. extracts explicit repeated-prefix (40%) and batchable (30%) percentages separately from inferred fields` | Verifies explicit percentage preservation (`40%` prefix, `30%` batchable) without marking them inferred. |
+| 6 | `6. instructs semantic mapping for repeated system instructions & 24h deferrable requests and preserves decimals/explicit 0%` | Confirms semantic phrases in `INTAKE_SYSTEM_PROMPT`, preserves `37.5%` decimal shares and explicit `0%`. |
+| 7 | `7. defaults missing (null) percentages and volumes to 0 cleanly, marks them inferred/unknown, and rejects >100% shares` | Verifies `null` handling into `unknownFields`/`estimatedFields` and rejects out-of-range (`145%`, `-5%`) schema inputs. |
 
-### 3. API Validation, Privacy & Lead Capture (`server/tests/apiPrivacy.test.ts`)
+### C. API Validation, Privacy & Lead Capture (`server/tests/apiPrivacy.test.ts` — `4` tests)
 
-| # | Test Name | What It Covers |
+| # | Test Name | What It Verifies |
 |---:|---|---|
-| 21 | `rejects negative values, invalid percentages, missing/unknown model IDs, and provider mismatches` | Validates Supertest `400` responses for negative, non-finite (`Infinity`), out-of-range, `>2,500`-char intake, or mismatched inputs. |
-| 22 | `protects private lead information on public report endpoints and generates OG SVG` | Verifies email/company/IP never appear in `GET /api/reports/:publicId`, `/og.svg`, or `/share`, and tests non-blocking email fallback + deduplication. |
-| 23 | `rejects invalid lead emails and honeypot spam submissions` | Confirms `400` rejection on malformed email or populated honeypot field. |
-| 24 | `persists optimization toggle flags accurately when creating shareable reports` | Confirms disabled optimization levers persist and report `$0` savings via `POST /api/reports`. |
+| 1 | `rejects negative values, invalid percentages, missing/unknown model IDs, and provider mismatches` | Supertest HTTP `400` validation across negative requests, `>100%` shares, fake models, provider/model mismatches, `>2500`-char intake, and Zod rejection of `Infinity`/`NaN`. |
+| 2 | `protects private lead information on public report endpoints and generates OG SVG` | Verifies zero PII exposure across `GET /api/reports/:publicId`, `/og.svg`, and `/share`; checks non-blocking lead fallback & duplicate email deduplication. |
+| 3 | `rejects invalid lead emails and honeypot spam submissions` | Confirms HTTP `400` rejection on malformed email or populated honeypot `website` field. |
+| 4 | `persists optimization toggle flags accurately when creating shareable reports` | Verifies disabled downgrade/routing/committed flags persist accurately on `POST /api/reports`. |
 
-### 4. Client Formatters & Validation (`client/src/utils/formatters.test.ts`)
+### D. Frontend Unit & State Tests (`client/src/` — `6` tests across `3` files)
 
-| # | Test Name | What It Covers |
-|---:|---|---|
-| 25 | `formats USD values, token rates, and compact tokens safely` | Verifies `$`, `Unavailable`, `N/A`, and `M` formatting. |
-| 26 | `validates workload lines and lead forms with Zod` | Verifies client-side Zod form validation and 2- vs 6-decimal sub-cent formatting (`formatUsd` vs `formatUsdDetailed`). |
+| File | Tests | What It Verifies |
+|---|---:|---|
+| `client/src/utils/formatters.test.ts` | 2 | Verifies USD 2-decimal vs 6-decimal sub-cent formatting (`formatUsd`, `formatUsdDetailed`), `isSubCentNonZero`, `roundsToZeroAtTwoDecimals`, token formatting, and `workloadLineClientSchema` / `leadFormSchema`. |
+| `client/src/context/ThemeContext.test.ts` | 3 | Verifies Dark Mode default (`'dark'`), `localStorage` recovery/error resilience, invalid theme fallback, and `applyThemeToDocument()` toggling. |
+| `client/src/context/WorkloadContext.test.ts` | 1 | Verifies `applyWorkloadPatch()` updates manual `avgInputTokens`/`avgOutputTokens` accurately without mutating request counts. |
+
+---
+
+## 6. Actual Test Results (Latest Verified Run)
+
+Executed cleanly via `npm run test` (`vitest run` on both packages):
+
+- **Server (`server/`):** `3` test files passed, **`27 / 27` tests passed**, `0` skipped, `0` failed (`~3.9s–8.5s`).
+- **Client (`client/`):** `3` test files passed, **`6 / 6` tests passed**, `0` skipped, `0` failed (`~1.2s`).
+- **Combined Total:** **`33 / 33` automated tests passing**, plus `npm run typecheck` and `npm run lint` (`0` errors, `0` warnings).
+
+---
+
+## 7. Known Testing Gaps
+
+- **No DOM / React Component Rendering Tests:** Client Vitest tests execute in Node (`formatters`, Zod schemas, theme helpers, workload patch reducer); UI JSX interactions (`WorkloadLineCard`, `OptimizerWorkspace`, `SavingsChart`) do not yet have `@testing-library/react` jsdom tests or Playwright browser E2E scripts.
+- **Database, Groq & Resend Use Test Doubles:** `apiPrivacy.test.ts` and `aiIntake.test.ts` run against `MemoryReportRepository`, `createMemoryBudgetStore`, and mock `GroqClientLike` rather than live Neon PostgreSQL, Groq HTTPS, or Resend HTTPS endpoints. Live database schema push/seed (`PrismaReportRepository`, `PrismaBudgetStore`) and live email dispatch remain to be verified against deployed Render + Neon credentials.
+- **No Automated Rate-Limit Burst Tests:** Express rate-limiters (`apiGeneralLimiter`, `aiIntakeLimiter`, `leadCaptureLimiter`) are verified by configuration inspection rather than burst-firing `20+` requests inside Vitest.
