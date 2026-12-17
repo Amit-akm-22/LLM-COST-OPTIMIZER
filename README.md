@@ -1,74 +1,196 @@
-# Meterline LLM Cost Optimizer (TokenPilot)
+<div align="center">
+
+<img src="assets/hero-banner.svg" alt="TokenPilot — Meterline LLM Cost Optimizer Animated Banner" width="100%" />
+
+<br />
+
+<img src="client/src/tokenpilot_logo_transparent.png" alt="TokenPilot Logo" width="56" height="56" />
+
+# Meterline LLM Cost Optimizer (**TokenPilot**)
+
+**Deterministic AI Token Audit, Quality-Gated Model Downgrades & Non-Overlapping FinOps Engine**
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-2563EB?style=for-the-badge&logo=typescript&logoColor=white)](package.json)
+[![React 18 + Vite](https://img.shields.io/badge/React_18-Vite_7-0F172A?style=for-the-badge&logo=react&logoColor=61DAFB)](client/package.json)
+[![Express + Prisma](https://img.shields.io/badge/Express-Prisma_6-1E40AF?style=for-the-badge&logo=prisma&logoColor=white)](server/package.json)
+[![Vitest 37/37](https://img.shields.io/badge/Vitest-37%2F37_Passing-16A34A?style=for-the-badge&logo=vitest&logoColor=white)](TESTS.md)
+[![CI Workflow](https://img.shields.io/badge/GitHub_Actions-CI_Configured-2563EB?style=for-the-badge&logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
+[![Zero Cost Stack](https://img.shields.io/badge/MVP_Budget-%E2%82%B90_Free_Tier-16A34A?style=for-the-badge)](#deployment--%E2%82%B90-free-tier-limitations)
+
+[Live Frontend (Vercel)](https://llm-cost-optimizer-five-liart.vercel.app) · [API Health (Render)](https://llm-cost-optimizer-ifji.onrender.com/api/health) · [Screenshots & Demo](#screenshots--live-demo) · [Quick Start](#installation--quick-start) · [Architecture](ARCHITECTURE.md) · [Pricing Sources](PRICING_SOURCES.md) · [Tests](TESTS.md)
+
+</div>
+
+---
 
 ## Project Overview
 
-The **Meterline LLM Cost Optimizer** (centralized in the application UI as **TokenPilot**) is a deterministic web application that estimates monthly LLM API expenditure and quantifies concrete cost-reduction opportunities across six providers without compromising required output quality. Built for **developers, startups, founding engineers, and engineering leaders**, it solves the problem of opaque, error-prone API cost spreadsheets by applying verified token rates, provider caching minimums, non-stacking batch exclusions, and benchmark-gated routing rules—using AI strictly for optional plain-English workload extraction rather than financial arithmetic.
+The **Meterline LLM Cost Optimizer** (centralized in the application UI as **TokenPilot**) is a deterministic web application that estimates monthly LLM API expenditure and uncovers practical cost-reduction strategies across six model ecosystems without sacrificing output quality.
 
-> **Deployment & Media Status (Local Build Complete — Hosting Deployment Pending):**
-> - **Deployed App URL:** `[Pending — push repository and deploy frontend to Vercel and backend to Render, then update this link]`
-> - **Demo Video Link:** `[Pending — record 2–3 minute walkthrough after live deployment]`
-> - **Screenshots (`docs/screenshots/`):** `[Pending — capture screenshots after deploying/running live]`
+Built for **developers, startups, founding engineers, and engineering leaders**, it replaces fragile cost spreadsheets with auditable TypeScript token arithmetic—verifying prompt-caching prefix minimums, disjoint batch slices, real-time smart routing splits, and quality-tier gates, while restricting AI strictly to optional plain-English workload extraction.
+
+---
+
+## Visual Architecture Pillars
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <table>
+        <tr>
+          <td width="88" align="center" valign="middle">
+            <img src="assets/icon-3d-ai.svg" alt="3D AI Intake Icon" width="72" height="72" />
+          </td>
+          <td valign="top">
+            <strong>Optional Plain-English AI Intake</strong><br />
+            <code>POST /api/intake/parse</code><br />
+            Groq extracts workloads into strict Zod-validated JSON (<code>GROQ_RESPONSE_JSON_SCHEMA</code>), marks inferred vs. explicit values, caps daily spend at <code>$5.00/day</code>, and falls back smoothly to manual entry.
+          </td>
+        </tr>
+      </table>
+    </td>
+    <td width="50%" valign="top">
+      <table>
+        <tr>
+          <td width="88" align="center" valign="middle">
+            <img src="assets/icon-3d-providers.svg" alt="3D Model Catalogue Icon" width="72" height="72" />
+          </td>
+          <td valign="top">
+            <strong>6 Providers · 19 Verified Models</strong><br />
+            <code>GET /api/models</code><br />
+            Audited rates across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq open-weight SKUs—preserving <code>null</code> Enterprise pricing, Peak/Off-Peak rules, and preview/deprecated flags honestly.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <table>
+        <tr>
+          <td width="88" align="center" valign="middle">
+            <img src="assets/icon-3d-engine.svg" alt="3D Cost Engine Icon" width="72" height="72" />
+          </td>
+          <td valign="top">
+            <strong>4-Slice Deterministic Cost Engine</strong><br />
+            <code>POST /api/optimizer/analyze</code><br />
+            Models exact monthly I/O token mix, long-context tiers (<code>&gt;272K</code> / <code>&gt;200K</code>), disjoint cache/batch slices, and equal-price-neutral smart routing using full floating-point math.
+          </td>
+        </tr>
+      </table>
+    </td>
+    <td width="50%" valign="top">
+      <table>
+        <tr>
+          <td width="88" align="center" valign="middle">
+            <img src="assets/icon-3d-shield.svg" alt="3D Security and Sharing Icon" width="72" height="72" />
+          </td>
+          <td valign="top">
+            <strong>PII-Safe Sharing &amp; Lead Delivery</strong><br />
+            <code>/report/:publicId</code> · <code>/og.svg</code><br />
+            Persists reports in Neon PostgreSQL via Prisma, strips emails/company info via <code>sanitizePublicReport()</code>, generates dynamic Open Graph SVGs, and emails links via Resend with copy fallback.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Animated 6-Stage Optimization Pipeline
+
+<div align="center">
+  <img src="assets/pipeline-flow.svg" alt="TokenPilot Deterministic 6-Stage Sequential Optimization Pipeline" width="100%" />
+</div>
+
+| Stage | Module | Deterministic Rule Enforced |
+|---:|---|---|
+| **1. Baseline Spend** | `pricingResolver.ts` · `costEngine.ts` | Computes `(monthlyInputTokens / 1M) × inputRate + (monthlyOutputTokens / 1M) × outputRate`, applying long-context multipliers and DeepSeek Peak (`2×`) vs. Off-Peak rates cleanly while preserving the exact user-specified model. |
+| **2. Model Downgrade** | `downgradeSelector.ts` | Evaluates active GA candidates (`pricingStatus === 'active'`) matching the task's required capability score (`benchmarkTiers.ts`) on the workload's full input/output ratio (respecting `"Keep same provider"` when toggled). |
+| **3. Prompt Caching** | `cachingCalculator.ts` | Blends `85%` cached read + `15%` 5-minute write/refresh strictly when `supportsCaching` is true and prefix tokens clear provider minimums (`64`–`4,096` tokens); yields `$0` when unsupported (`null`). |
+| **4. Batch Processing** | `batchCalculator.ts` | Computes async vs. real-time pricing across four mutually exclusive input partitions (`realtime/batch × uncached/cached`), honoring Groq's non-stacking rule (`allowsBatchWithCaching: false`) and DeepSeek's lack of Batch API. |
+| **5. Smart Routing** | `routingSimulator.ts` | Splits `25%–40%` of real-time non-batch traffic onto a strictly cheaper quality-compliant model and prices both slices independently—returning `$0` when equally priced or costlier. |
+| **6. Committed Capacity** | `costEngine.ts` | Models the assignment's hypothetical `20%` discount as an explicit, toggleable post-routing scenario labeled separately from commercial provider offers. |
 
 ---
 
 ## Main Features (Implemented in Codebase)
 
-- **Multi-Workload Configuration (`client/src/pages/OptimizerPage.tsx`, `client/src/components/intake/WorkloadLineCard.tsx`):** Add, edit, duplicate, remove, or load presets across multiple independent workloads with `localStorage` persistence via `WorkloadContext` (`client/src/context/WorkloadContext.tsx`), plus Dark/Light theme switching (`ThemeContext`).
-- **AI-Powered Natural-Language Extraction (`POST /api/intake/parse`):** Converts plain-English workload descriptions into editable structured JSON via Groq (`GROQ_RESPONSE_JSON_SCHEMA` + `groqExtractionResponseSchema.strict()`), marking inferred or missing values and falling back to full manual entry if `GROQ_API_KEY` is omitted or Groq fails.
-- **Verified Provider & Model Pricing Catalogue (`GET /api/models`):** Stores **19 model entries** (`18` USD-priced + `1` Enterprise `null`-priced model) across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq open-weight models (`server/src/data/modelCatalogue.ts`).
-- **Deterministic LLM Cost Engine (`POST /api/optimizer/analyze`):** Computes separate monthly input/output token volumes (`requestsPerMonth × avgInputTokens` / `avgOutputTokens`), long-context multipliers (`>272K` OpenAI, `>200K` Gemini), and DeepSeek Peak vs. Off-Peak rates using unrounded floating-point arithmetic internally.
-- **Model Downgrade Recommendations (`downgradeSelector.ts`):** Evaluates quality-compliant active GA candidates across the workload's exact input/output token mix while respecting `"Keep same provider"` when enabled.
-- **Prompt Caching Optimization (`cachingCalculator.ts`):** Applies published cached-input and cache-write rates (blended `85%` hit / `15%` refresh) strictly when `supportsCaching` is true and prefix tokens meet provider minimums (`64` to `4,096` tokens).
-- **Batch Processing Optimization (`batchCalculator.ts`):** Evaluates synchronous vs. async batch partitions across four disjoint input slices so Batch API discounts (`~50%`) never double-count prompt caching or violate provider non-stacking rules.
-- **Smart Routing Simulation (`routingSimulator.ts`):** Splits a task-based real-time percentage (`25%–40%`) onto a strictly cheaper compliant model and prices both slices independently (yielding `$0` when equally priced or more expensive).
-- **Committed-Capacity Simulation:** Models the assignment's hypothetical `20%` discount as an explicit, separately disclosed scenario toggle applied once to remaining post-routing spend.
-- **Per-Workload Cost Breakdown & Top-3 Alternatives (`WorkloadBreakdownCard.tsx`, `ModelComparisonTable.tsx`):** Shows sequential 6-stage financial progression tables and ranks the top three quality-compliant alternatives per workload.
-- **Email Report Delivery (`POST /api/leads`, `resendService.ts`):** Captures email and optional company/role/spend-band metadata in PostgreSQL and sends a report link via Resend, gracefully returning a copyable share link if email delivery is unavailable.
-- **Public Shareable Reports (`POST /api/reports`, `GET /api/reports/:publicId`):** Creates persistent unguessable `/report/:publicId` URLs plus dynamic Open Graph SVG cards (`/api/reports/:publicId/og.svg`) that exclude all lead PII via `sanitizePublicReport()`.
+- **Multi-Workload Configuration (`client/src/pages/OptimizerPage.tsx`, `WorkloadLineCard.tsx`):** Add, edit, duplicate, remove, or load presets across multiple independent workloads persisted in `localStorage` via shared `WorkloadContext`, paired with Dark/Light mode (`ThemeContext`) and React `ErrorBoundary` protection.
+- **AI-Powered Natural-Language Extraction (`POST /api/intake/parse`):** Converts plain-English descriptions into structured JSON drafts via Groq (`GROQ_RESPONSE_JSON_SCHEMA` + `groqExtractionResponseSchema.strict()`), tagging inferred vs. explicit values and requiring user confirmation before loading into the builder.
+- **Verified Provider & Model Pricing Catalogue (`GET /api/models`):** Tracks **19 entries** (`18` USD-priced + `1` Enterprise Contact-Sales `null` SKU) across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq (`server/src/data/modelCatalogue.ts`).
+- **Per-Workload Analysis & Top-3 Alternatives (`WorkloadBreakdownCard.tsx`, `ModelComparisonTable.tsx`):** Displays sequential 6-stage financial progression tables (rounding summary KPIs to 2 decimals and sub-cent breakdowns to 6 decimals), quality trade-offs, and ranked top-3 quality-compliant alternatives.
+- **Email Report Delivery (`POST /api/leads`, `resendService.ts`):** Saves lead metadata in PostgreSQL with honeypot + IP-hash protections and dispatches report links via Resend free tier—returning a copyable link seamlessly even when email sending is unconfigured or capped.
+- **Public Shareable Reports (`POST /api/reports`, `GET /api/reports/:publicId`):** Creates persistent unguessable share URLs plus dynamic Open Graph SVG previews (`/api/reports/:publicId/og.svg`) that exclude all lead PII.
 
 ---
 
-## Screenshots and Demo
+## Screenshots & Live Demo
 
-Capture real screenshots after running the local app or deploying live and place them at the placeholder paths below:
+- **Live Web App (Vercel):** `https://llm-cost-optimizer-five-liart.vercel.app`
+- **Live API Health (Render):** `https://llm-cost-optimizer-ifji.onrender.com/api/health`
+- **Demo Video Walkthrough:** `[Pending — paste YouTube / Loom walkthrough link after recording]`
 
-| View | Expected Asset Path | Status |
-|---|---|---|
-| 1. Landing & AI Workload Intake | `docs/screenshots/01-landing-and-intake.png` | `[Pending — capture screenshot]` |
-| 2. Manual Workload Configuration | `docs/screenshots/02-workload-configuration.png` | `[Pending — capture screenshot]` |
-| 3. Optimization Report & Tables | `docs/screenshots/03-optimization-report.png` | `[Pending — capture screenshot]` |
+### Manual Screenshot & Animation Assets (`assets/screenshots/`)
 
-- **Live Walkthrough Video:** `[Pending — paste YouTube / Loom demo link here]`
+Drop your captured UI screenshots and walkthrough GIF directly into **`assets/screenshots/`** using these exact filenames (full instructions in [assets/screenshots/README.md](assets/screenshots/README.md)):
+
+| # | Exact Path & Filename to Add Manually | What to Capture |
+|---:|---|---|
+| 1 | `assets/screenshots/01-hero-landing.png` | Home hero section & provider summary (`/` on desktop) |
+| 2 | `assets/screenshots/02-ai-intake-and-builder.png` | Step 1 plain-English AI intake + Step 2 workload configuration cards (`/optimize`) |
+| 3 | `assets/screenshots/03-optimization-report.png` | KPI summary cards, savings chart, 6-stage breakdown table & Top 3 model comparison |
+| 4 | `assets/screenshots/04-pricing-methodology.png` | Pricing Data & Methodology matrix (`/pricing`) |
+| 5 | `assets/screenshots/05-demo-walkthrough.gif` | *(Optional)* Animated screen-capture walkthrough GIF |
+
+<details>
+<summary><strong>Click to copy-paste Markdown embed snippet after dropping images into <code>assets/screenshots/</code></strong></summary>
+
+```markdown
+| Landing & AI Intake | Workload Configuration & Report |
+|---|---|
+| ![Hero Landing](assets/screenshots/01-hero-landing.png) | ![AI Intake & Builder](assets/screenshots/02-ai-intake-and-builder.png) |
+| ![Optimization Report](assets/screenshots/03-optimization-report.png) | ![Pricing Methodology](assets/screenshots/04-pricing-methodology.png) |
+
+![TokenPilot Live Walkthrough](assets/screenshots/05-demo-walkthrough.gif)
+```
+
+</details>
 
 ---
 
-## Installation and Quick Start
+## Architecture & Technology Stack
+
+- **Frontend:** React 18, Vite 7, TypeScript, Tailwind CSS v4, React Router 7, Recharts, Framer Motion, React Hook Form, Zod, Axios (with automatic `/api` URL normalization & JSON payload guards), Lucide React.
+- **Backend:** Node.js, Express 4, TypeScript (`tsconfig.build.json` $\rightarrow$ `dist/server.js`), Prisma ORM 6, Zod, Helmet, CORS, `express-rate-limit`, Groq SDK, Resend SDK.
+- **Database:** PostgreSQL (Neon Free Tier via Prisma ORM; automatic in-memory fallback for local dev without `DATABASE_URL`).
+
+Read [ARCHITECTURE.md](ARCHITECTURE.md) for the complete system Mermaid flowchart, plain-English data flow, AI cost/latency safeguards, and 10,000 reports/day scaling roadmap.
+
+---
+
+## Installation & Quick Start
 
 ### Prerequisites
 
-- **Node.js:** `20+` (tested cleanly on Node v24 with GitHub Actions configured on Node `22`)
+- **Node.js:** `20+` (verified on Node v24; GitHub Actions runs Node `22`)
 - **npm:** `10+`
-- **Database (optional locally, required in production):** Free [Neon PostgreSQL](https://neon.tech) connection string (`DATABASE_URL`); local development falls back cleanly to in-memory storage when `DATABASE_URL` is omitted.
+- **Database (optional locally, required in production):** Free [Neon PostgreSQL](https://neon.tech) URI (`DATABASE_URL`); local `npm run dev` falls back automatically to in-memory storage if omitted.
 - **AI / Email (optional):** Free keys for [Groq Console](https://console.groq.com) (`GROQ_API_KEY`) and [Resend](https://resend.com) (`RESEND_API_KEY`).
 
-### 1. Clone the Repository
+### 1. Clone & Install Dependencies
 
 ```bash
 git clone https://github.com/Amit-akm-22/LLM-COST-OPTIMIZER.git
 cd LLM-COST-OPTIMIZER
-```
 
-### 2. Install Dependencies
-
-Root, server, and client each have their own `package.json` and `package-lock.json`:
-
-```bash
 npm install
 npm --prefix server install
 npm --prefix client install
 ```
 
-### 3. Configure Environment Variables
+### 2. Configure Environment Variables
 
 Copy the template files (never commit real `.env` files):
 
@@ -77,43 +199,40 @@ cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 
-### 4. Generate Prisma Client & Sync Database Schema
+### 3. Generate Prisma Client, Push Schema & Seed Catalogue
 
 ```bash
 npm run db:generate
-# When DATABASE_URL points to your PostgreSQL / Neon instance:
+# When DATABASE_URL in server/.env points to Neon / PostgreSQL:
 npm run db:push
 npm run db:seed
 ```
 
-*(Note: `npm run db:migrate` is also defined in [package.json](package.json) for iterative local migrations via `prisma migrate dev`; `server/prisma/` currently stores `schema.prisma` and `seed.ts` without committed migration folders.)*
+*(Note: `npm run db:migrate` is also defined in [package.json](package.json) for iterative local migrations via `prisma migrate dev`; `server/prisma/` stores `schema.prisma` and `seed.ts` without committed migration folders.)*
 
-### 5. Start Development Servers
+### 4. Start Development Servers
 
-Run both backend (`http://localhost:4000`) and frontend (`http://localhost:5173`) concurrently from the repository root:
+Run both backend (`http://localhost:4000`) and frontend (`http://localhost:5173`) concurrently:
 
 ```bash
 npm run dev
 ```
 
-Or run them separately:
+Or run each workspace independently:
 
 ```bash
-# Backend API only (tsx watch on port 4000)
-npm --prefix server run dev
-
-# Frontend Vite dev server only (port 5173, proxies /api -> localhost:4000)
-npm --prefix client run dev
+npm --prefix server run dev   # Backend Express API (tsx watch, port 4000)
+npm --prefix client run dev   # Frontend Vite dev server (port 5173, proxies /api -> 4000)
 ```
 
-### 6. Build and Production Commands
+### 5. Verify, Test & Build Production Bundles
 
 ```bash
-npm run typecheck  # Type-checks both server (tsc --noEmit) and client (tsc -b)
-npm run lint       # Runs ESLint across server and client
-npm run test       # Runs Vitest suites (27 server + 10 client tests)
-npm run build      # Compiles server/dist/server.js and client/dist/
-npm --prefix server run start  # Starts production API (node dist/server.js)
+npm run typecheck               # Runs tsc --noEmit (server) and tsc -b (client)
+npm run lint                    # Runs ESLint across server and client
+npm run test                    # Runs Vitest suites (27 server + 10 client tests)
+npm run build                   # Compiles server/dist/server.js and client/dist/
+npm --prefix server run start   # Starts production Express server (node dist/server.js)
 ```
 
 ---
@@ -127,11 +246,11 @@ npm --prefix server run start  # Starts production API (node dist/server.js)
 | `PORT` | Optional | `4000` | Express server port (`Render` overrides dynamically). |
 | `NODE_ENV` | Optional | `development` | `development`, `test`, or `production`. |
 | `CLIENT_ORIGIN` | Yes in prod | `http://localhost:5173` | Comma-separated allowed CORS origins for the frontend. |
-| `PUBLIC_APP_URL` | Yes in prod | `http://localhost:5173` | Base web URL used in share links and Resend emails. |
-| `DATABASE_URL` | Required in prod | `postgresql://...?sslmode=require` | Neon PostgreSQL connection string for Prisma ORM. |
+| `PUBLIC_APP_URL` | Yes in prod | `http://localhost:5173` | Base web URL used in share links, OG metadata, and Resend emails. |
+| `DATABASE_URL` | Required in prod | `postgresql://...?sslmode=require&connect_timeout=30` | Neon PostgreSQL connection string for Prisma ORM (strip `-pooler` & `channel_binding=require` for `db:push`). |
 | `GROQ_API_KEY` | Optional | *(empty)* | Backend-only Groq key for plain-English JSON extraction. |
 | `GROQ_MODEL` | Optional | `openai/gpt-oss-120b` | Structured-output Groq model identifier. |
-| `AI_DAILY_BUDGET_USD` | Optional | `5.00` | Hard daily USD cap enforced by `dailyBudgetGuard.ts` (capped at `<= $5.00`). |
+| `AI_DAILY_BUDGET_USD` | Optional | `5.00` | Hard daily UTC AI spend cap enforced by `dailyBudgetGuard.ts` (`<= $5.00`). |
 | `RESEND_API_KEY` | Optional | *(empty)* | Resend transactional email key for sending saved report links. |
 | `RESEND_FROM_EMAIL` | Optional | `TokenPilot <onboarding@resend.dev>` | Verified sender address used in outgoing emails. |
 
@@ -139,64 +258,60 @@ npm --prefix server run start  # Starts production API (node dist/server.js)
 
 | Variable | Required? | Default / Example | Purpose |
 |---|---|---|---|
-| `VITE_API_BASE_URL` | Yes in prod | `/api` (or `http://localhost:4000/api`) | Backend API base URL consumed by Axios (`api.ts`). |
+| `VITE_API_BASE_URL` | Yes in prod | `/api` (or `https://<render-app>.onrender.com/api`) | Backend API base URL consumed by Axios (`api.ts`); bare origins auto-append `/api`. |
 | `VITE_APP_NAME` | Optional | `TokenPilot` | Centralized UI product title in `client/src/config/branding.ts`. |
 
 ---
 
-## Architecture and Technology Stack
+## Documentation Suite Index
 
-- **Frontend:** React 18, Vite 7, TypeScript, Tailwind CSS v4, React Router 7, Recharts, Framer Motion, React Hook Form, Zod, Axios, Lucide React (`Home`, `Optimizer`, `Pricing Data & Methodology`, `About`, `/results`, `/report/:publicId`).
-- **Backend:** Node.js, Express 4, TypeScript (`tsconfig.build.json` $\rightarrow$ `dist/server.js`), Prisma ORM 6, Zod, Helmet, CORS, `express-rate-limit`, Groq SDK, Resend SDK.
-- **Database:** PostgreSQL (Neon Free Tier via Prisma).
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for system flowcharts, data flow, security controls, and scaling architecture.
-
----
-
-## Important Documentation
-
-- [ARCHITECTURE.md](ARCHITECTURE.md) — System design, Mermaid flowchart, data flow, cost controls, and 10K/day scaling.
-- [TESTS.md](TESTS.md) — Vitest + Supertest suite inventory, commands, and actual executed results (`37/37` tests).
-- [.github/workflows/ci.yml](.github/workflows/ci.yml) — Automated GitHub Actions lint, typecheck, test, and build workflow.
-- [PRICING_SOURCES.md](PRICING_SOURCES.md) — Audited pricing sheet across all 19 catalogue entries and official sources.
-- [MODEL_TIERS.md](MODEL_TIERS.md) — Task-by-task quality tiers (`Frontier`, `Strong Mid-tier`, `Economical`) with benchmark sources.
-- [PROMPTS.md](PROMPTS.md) — Exact Groq system/user prompts, JSON schema, Zod validation, and fallback handling.
-- [GTM.md](GTM.md) — Zero-ad launch plan to acquire the first 100 target users for Meterline.
-- [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) — Funnel, LTV/CAC, and 18-month mathematical model toward `$1M ARR`.
-- [LANDING_COPY.md](LANDING_COPY.md) — Marketing copy, hero limits, social proof placeholders, and 5 assignment FAQs.
-- [METRICS.md](METRICS.md) — North Star metric, 3 input metrics, planned event schema, and pivot threshold.
+| Document | Purpose |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System overview, Mermaid architecture diagram, data flow, AI cost safeguards & 10K/day scaling |
+| [TESTS.md](TESTS.md) | Vitest + Supertest suite inventory (`37/37` tests), commands, results & testing gaps |
+| [.github/workflows/ci.yml](.github/workflows/ci.yml) | Automated GitHub Actions workflow (`lint`, `typecheck`, `test`, `build` on `main`) |
+| [PRICING_SOURCES.md](PRICING_SOURCES.md) | Verified 19-model pricing table, source URLs & `2026-12-17` live check notes |
+| [MODEL_TIERS.md](MODEL_TIERS.md) | Task-by-task capability scores (`0–3`), quality gates & benchmark sources |
+| [PROMPTS.md](PROMPTS.md) | Groq system/user prompts, strict JSON schema, Zod checks & fallback handling |
+| [GTM.md](GTM.md) | Zero-ad go-to-market plan for acquiring the first 100 target users |
+| [UNIT_ECONOMICS.md](UNIT_ECONOMICS.md) | Funnel math, LTV/CAC, and 18-month model toward `$1M ARR` |
+| [LANDING_COPY.md](LANDING_COPY.md) | Marketing copy, character-limited hero copy, illustrative example & 5 FAQs |
+| [METRICS.md](METRICS.md) | North Star metric, 3 input metrics, planned event schema & pivot threshold |
+| [assets/screenshots/README.md](assets/screenshots/README.md) | Drop-in filename guide for manual UI screenshots and demo GIFs |
 
 ---
 
 ## Technical & Product Decisions (Trade-Offs)
 
-1. **Pure TypeScript Cost Engine vs. LLM Calculations:**
-   - **Chosen:** Isolated all pricing, baseline math, caching, batching, and routing rules inside `server/src/services/optimizer/`.
-   - **Why & Alternative Considered:** Using an LLM to calculate costs risks arithmetic hallucinations, unstable recommendations, and runtime API charges. Pure TypeScript guarantees deterministic repeatability and works cleanly offline or without `GROQ_API_KEY`.
-   - **Consequence:** New provider pricing conditions require code/catalogue releases (`modelCatalogue.ts`), though historical shared reports remain frozen via `PricingSnapshot`.
+1. **Pure TypeScript Cost Engine vs. LLM Cost Arithmetic:**
+   - **Chosen:** Isolated all pricing lookup, baseline math, caching, batching, and routing rules inside `server/src/services/optimizer/`.
+   - **Why & Alternative Considered:** Having an LLM calculate token bills risks arithmetic hallucinations, non-deterministic reports, and API latency/spend. Pure TypeScript guarantees repeatable results and functions cleanly even when `GROQ_API_KEY` is absent.
+   - **Consequence:** Adding newly released provider pricing requires updating `modelCatalogue.ts`, though saved public reports remain frozen via `PricingSnapshot`.
 2. **Disjoint 4-Slice Token Partition vs. Multiplicative Discount Stacking:**
-   - **Chosen:** Split traffic into four non-overlapping input partitions (`realtime uncached`, `realtime cached`, `batch uncached`, `batch cached`) and enforce `allowsBatchWithCaching` rules (`batchCalculator.ts`).
-   - **Why & Alternative Considered:** Naively subtracting caching percentage then batch percentage over the same total dollar figure inflates estimated savings and violates provider terms (e.g., Groq forbids batch+cache stacking).
-   - **Consequence:** Reported savings can appear slightly lower than competitor calculators, but numbers reconcile cleanly to final optimized spend (`baseline - optimized === sum of stage savings`).
-3. **Neon Free Tier vs. Render Managed Postgres (Free 30-Day Limit):**
-   - **Chosen:** Neon PostgreSQL configured via Prisma ORM + `server/prisma/schema.prisma`.
-   - **Why & Alternative Considered:** Render's free PostgreSQL tier expires 30 days after creation, risking broken public links during extended evaluations; Neon free tier stays persistent (within 1 GB storage / 100 CU-hours monthly).
-   - **Consequence:** Neon suspends compute after ~5 minutes of idle time, adding ~1–2s latency to the first cold DB query.
-4. **Shared React `WorkloadContext` vs. Per-Component Hook State + No Auth MVP:**
-   - **Chosen:** Single app-wide `WorkloadProvider` backed by `localStorage` without login gating.
-   - **Why & Alternative Considered:** Early hook-level state left stale outputs across same-page component trees, and adding mandatory login adds severe funnel friction before a visitor ever sees savings.
-   - **Consequence:** Visitors can inspect optimization breakdowns instantaneously without accounts, while multi-user workspace teams rely on generated `/report/:publicId` links rather than account history.
-5. **Strict Explicit Gap Reporting (`null` / `deprecated` / `preview`) vs. Synthesizing 18 Uniform Rows:**
+   - **Chosen:** Split traffic into four non-overlapping input slices (`realtime uncached`, `realtime cached`, `batch uncached`, `batch cached`) and enforce `allowsBatchWithCaching` constraints (`batchCalculator.ts`).
+   - **Why & Alternative Considered:** Subtracting a cache percentage and then a batch percentage sequentially across total spend double-counts discounts and violates provider rules (e.g., Groq forbids batch+cache stacking).
+   - **Consequence:** Total savings can look more conservative than naive calculators, yet `baselineCost - optimizedCost` reconciles identically to `sum(stageSavings)`.
+3. **Neon Free Tier vs. Render Managed Postgres (Free 30-Day Expiry):**
+   - **Chosen:** Neon PostgreSQL configured via Prisma ORM + [schema.prisma](server/prisma/schema.prisma).
+   - **Why & Alternative Considered:** Render deletes free PostgreSQL instances after 30 days, risking dead `/report/:publicId` links during reviews; Neon remains persistent inside its free tier limits.
+   - **Consequence:** Neon suspends idle compute after ~5 minutes, so `DATABASE_URL` appends `&connect_timeout=30` to avoid Prisma `P1001` cold-start aborts.
+4. **Shared `WorkloadContext` + Passwordless MVP vs. Per-Card State + Mandatory Auth:**
+   - **Chosen:** Centralized React `WorkloadProvider` persisted in `localStorage` with zero login barrier.
+   - **Why & Alternative Considered:** Local component state caused stale figures after manual edits, and gating initial cost estimates behind authentication sharply increases drop-off.
+   - **Consequence:** Teams share saved reports via `/report/:publicId` links rather than user-account dashboards.
+5. **Explicit Honest Gap Reporting (`null` / `deprecated` / `preview`) vs. Synthesizing 18 Uniform Rows:**
    - **Chosen:** Preserved `null` for `mistral-small-4` / `ministral-3-3b` caching and `llama-3.1-8b-instant` Contact-Sales pricing, flagged `gpt-4.1` deprecated, and excluded `preview` models from default production recommendations.
-   - **Why & Alternative Considered:** Filling missing fields with zeros or estimated multipliers would distort comparisons and mislead engineering teams.
-   - **Consequence:** Some cells legitimately render `N/A` and `$0.00` instead of optimistic reductions.
+   - **Why & Alternative Considered:** Fabricating `$0` prices or unofficial estimates misleads teams comparing production bills.
+   - **Consequence:** Unsupported cells intentionally display `N/A` and `$0.00` savings with plain-English explanations.
 
 ---
 
-## Deployment
+## Deployment & ₹0 Free-Tier Limitations
 
-- **Deployed App URL:** `[Pending — awaiting push of local main commits & Vercel/Render provisioning]`
-- **Frontend Target (Vercel Hobby Plan):** Configured via [vercel.json](vercel.json) (repo root) and [client/vercel.json](client/vercel.json) (for `Root Directory = client`). Set `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`.
-- **Backend Target (Render Free Web Service):** Configured via [render.yaml](render.yaml) (`rootDir: server`, `buildCommand: npm install --include=dev && npx prisma generate && npm run build`, `startCommand: sh -c 'if [ -n "$DATABASE_URL" ]; then npx prisma db push --skip-generate || (sleep 5 && npx prisma db push --skip-generate) || echo "WARNING prisma db push failed on boot"; fi && npm run start'`, `healthCheckPath: /api/health`).
-- **Free-Tier Limitations:** Render free instances spin down after 15 minutes of inactivity (~30–50s cold start; Axios client timeout set to `60,000ms` to accommodate wakeup). Neon auto-suspends after 5 minutes idle. Groq free tier enforces strict per-minute/per-day rate caps plus our `$5.00/day` guard. Resend free tier allows 3,000 emails/month (100/day); report URLs remain saved and copyable even if email fails.
+- **Frontend (Vercel Hobby Plan):** Configured via [vercel.json](vercel.json) (repo root) and [client/vercel.json](client/vercel.json) (`Root Directory = client`, `outputDirectory: "dist"`). Set `VITE_API_BASE_URL=https://llm-cost-optimizer-ifji.onrender.com/api`.
+- **Backend (Render Free Web Service):** Configured via [render.yaml](render.yaml) (`rootDir: server`, `buildCommand: npm install --include=dev && npx prisma generate && npm run build`, `startCommand: sh -c 'if [ -n "$DATABASE_URL" ]; then npx prisma db push --skip-generate || (sleep 5 && npx prisma db push --skip-generate) || echo "WARNING prisma db push failed on boot"; fi && npm run start'`, `healthCheckPath: /api/health`). Set `CLIENT_ORIGIN` and `PUBLIC_APP_URL` to your exact Vercel domain.
+- **Documented Free-Tier Constraints:**
+  - **Render Free Plan:** Spins down after 15 minutes of inactivity (~30–50s cold start; Axios client timeout is set to `60,000ms` to tolerate wakeup).
+  - **Neon Free Plan:** Scales compute to idle after ~5 minutes of inactivity (use `&connect_timeout=30` and unpooled hostname for `prisma db push`).
+  - **Groq Free Tier:** Enforces per-minute/per-day rate limits plus TokenPilot's transactional `$5.00/day` UTC guard (`dailyBudgetGuard.ts`).
+  - **Resend Free Tier:** Allows up to `3,000` emails/month (`100/day`); if exhausted or unconfigured, shareable report URLs still persist cleanly with a copy-link fallback.

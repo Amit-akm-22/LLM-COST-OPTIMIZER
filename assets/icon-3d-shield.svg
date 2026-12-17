@@ -1,0 +1,14 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3D Security and Share Shield Icon">
+  <defs>
+    <linearGradient id="sFace" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3B82F6"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+    <linearGradient id="sInner" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22C55E"/><stop offset="100%" stop-color="#15803D"/></linearGradient>
+    <style>
+      .sheen { animation: sheen 3.2s ease-in-out infinite; }
+      @keyframes sheen { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+  <rect width="80" height="80" rx="18" fill="#0F172A" stroke="#1E293B" stroke-width="1.5"/>
+  <path d="M40 13L62 22V39C62 52.5 52.6 63.6 40 68C27.4 63.6 18 52.5 18 39V22L40 13Z" fill="url(#sFace)" stroke="#93C5FD" stroke-width="1.4"/>
+  <path d="M40 20L55 26.5V39C55 48.8 48.5 56.8 40 60.4C31.5 56.8 25 48.8 25 39V26.5L40 20Z" fill="#0F172A" fill-opacity="0.72"/>
+  <path d="M33 40.5L38 45.5L48.5 34.5" stroke="url(#sInner)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" class="sheen"/>
+</svg>

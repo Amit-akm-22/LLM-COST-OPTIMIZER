@@ -1,0 +1,112 @@
+<svg width="1200" height="245" viewBox="0 0 1200 245" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TokenPilot 6-Stage Sequential Optimization Pipeline">
+  <defs>
+    <linearGradient id="pipeBg" x1="0" y1="0" x2="1200" y2="245" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="stageCard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <linearGradient id="flowGlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748B" />
+      <stop offset="50%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#22C55E" />
+    </linearGradient>
+    <style>
+      .dashFlow { stroke-dasharray: 8 6; animation: moveDash 1.8s linear infinite; }
+      .pulseOrb { animation: orbGlow 2.4s ease-in-out infinite; }
+      @keyframes moveDash { to { stroke-dashoffset: -28; } }
+      @keyframes orbGlow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="245" rx="16" fill="url(#pipeBg)" stroke="#1E293B" stroke-width="1.5" />
+
+  <text x="32" y="34" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="15" font-weight="700">
+    Deterministic 6-Stage Pipeline · Disjoint 4-Slice Input Partitioning (Zero Double-Counting)
+  </text>
+  <text x="875" y="34" fill="#4ADE80" font-family="monospace" font-size="12" font-weight="700">
+    Baseline - Optimized === Sum(Stage Savings)
+  </text>
+
+  <!-- Animated Connecting Spine -->
+  <line x1="90" y1="120" x2="1110" y2="120" stroke="#1E3A8A" stroke-width="4" />
+  <line x1="90" y1="120" x2="1110" y2="120" stroke="url(#flowGlow)" stroke-width="2.5" class="dashFlow" />
+
+  <!-- Stage 1 -->
+  <g transform="translate(26, 62)">
+    <rect width="174" height="122" rx="12" fill="url(#stageCard)" stroke="#475569" stroke-width="1.2" />
+    <rect x="12" y="12" width="32" height="22" rx="6" fill="#334155" />
+    <text x="20" y="27" fill="#E2E8F0" font-family="monospace" font-size="11" font-weight="700">01</text>
+    <text x="12" y="56" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="14" font-weight="700">Baseline Spend</text>
+    <text x="12" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Exact tokens x rate</text>
+    <text x="12" y="93" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">+ Long-ctx &amp; Peak/Off</text>
+    <text x="12" y="111" fill="#60A5FA" font-family="monospace" font-size="10.5">Preserves original SKU</text>
+  </g>
+
+  <!-- Stage 2 -->
+  <g transform="translate(218, 62)">
+    <rect width="174" height="122" rx="12" fill="url(#stageCard)" stroke="#2563EB" stroke-width="1.2" />
+    <rect x="12" y="12" width="32" height="22" rx="6" fill="#1D4ED8" />
+    <text x="20" y="27" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">02</text>
+    <text x="12" y="56" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="14" font-weight="700">Model Downgrade</text>
+    <text x="12" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Active GA models only</text>
+    <text x="12" y="93" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Task quality score gate</text>
+    <text x="12" y="111" fill="#60A5FA" font-family="monospace" font-size="10.5">Full I/O token mix</text>
+  </g>
+
+  <!-- Stage 3 -->
+  <g transform="translate(410, 62)">
+    <rect width="174" height="122" rx="12" fill="url(#stageCard)" stroke="#0284C7" stroke-width="1.2" />
+    <rect x="12" y="12" width="32" height="22" rx="6" fill="#0369A1" />
+    <text x="20" y="27" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">03</text>
+    <text x="12" y="56" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="14" font-weight="700">Prompt Caching</text>
+    <text x="12" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">64-4,096 min tokens</text>
+    <text x="12" y="93" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">85% hit / 15% write fee</text>
+    <text x="12" y="111" fill="#38BDF8" font-family="monospace" font-size="10.5">$0 when unsupported</text>
+  </g>
+
+  <!-- Stage 4 -->
+  <g transform="translate(602, 62)">
+    <rect width="174" height="122" rx="12" fill="url(#stageCard)" stroke="#0D9488" stroke-width="1.2" />
+    <rect x="12" y="12" width="32" height="22" rx="6" fill="#0F766E" />
+    <text x="20" y="27" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">04</text>
+    <text x="12" y="56" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="14" font-weight="700">Batch Processing</text>
+    <text x="12" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">4 disjoint input slices</text>
+    <text x="12" y="93" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Groq non-stacking safe</text>
+    <text x="12" y="111" fill="#2DD4BF" font-family="monospace" font-size="10.5">$0 at 0% batch share</text>
+  </g>
+
+  <!-- Stage 5 -->
+  <g transform="translate(794, 62)">
+    <rect width="174" height="122" rx="12" fill="url(#stageCard)" stroke="#16A34A" stroke-width="1.2" />
+    <rect x="12" y="12" width="32" height="22" rx="6" fill="#15803D" />
+    <text x="20" y="27" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">05</text>
+    <text x="12" y="56" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="14" font-weight="700">Smart Routing</text>
+    <text x="12" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">25-40% real-time split</text>
+    <text x="12" y="93" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Prices both tiers exact</text>
+    <text x="12" y="111" fill="#4ADE80" font-family="monospace" font-size="10.5">$0 if equal or costlier</text>
+  </g>
+
+  <!-- Stage 6 -->
+  <g transform="translate(986, 62)">
+    <rect width="188" height="122" rx="12" fill="url(#stageCard)" stroke="#22C55E" stroke-width="1.4" />
+    <rect x="12" y="12" width="32" height="22" rx="6" fill="#16A34A" />
+    <text x="20" y="27" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="700">06</text>
+    <text x="12" y="56" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="14" font-weight="700">Committed (20%)</text>
+    <text x="12" y="76" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Hypothetical assignment</text>
+    <text x="12" y="93" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">Toggleable final lever</text>
+    <text x="12" y="111" fill="#4ADE80" font-family="monospace" font-size="10.5">Labeled non-provider</text>
+  </g>
+
+  <!-- Animated Moving Packet Dot -->
+  <circle cy="120" r="6" fill="#4ADE80" class="pulseOrb">
+    <animate attributeName="cx" values="90;1110;90" dur="5.5s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Footer Note -->
+  <text x="32" y="218" fill="#64748B" font-family="Inter, sans-serif" font-size="12">
+    Internal math retains full IEEE-754 floating-point precision · Summary cards round to 2 decimals while sub-cent stage breakdowns show up to 6 decimals
+  </text>
+</svg>

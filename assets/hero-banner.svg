@@ -1,0 +1,171 @@
+<svg width="1200" height="340" viewBox="0 0 1200 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TokenPilot — Meterline LLM Cost Optimizer">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B14" />
+      <stop offset="55%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#111C38" />
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0.82" cy="0.48" r="0.45">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.45" />
+      <stop offset="60%" stop-color="#1E40AF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowEmerald" cx="0.18" cy="0.88" r="0.4">
+      <stop offset="0%" stop-color="#16A34A" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="cubeLeft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+    <linearGradient id="cubeRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1E40AF" />
+    </linearGradient>
+    <linearGradient id="greenTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4ADE80" />
+      <stop offset="100%" stop-color="#16A34A" />
+    </linearGradient>
+    <linearGradient id="greenLeft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#15803D" />
+      <stop offset="100%" stop-color="#14532D" />
+    </linearGradient>
+    <linearGradient id="greenRight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22C55E" />
+      <stop offset="100%" stop-color="#166534" />
+    </linearGradient>
+    <linearGradient id="cardGlass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.88" />
+    </linearGradient>
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#334155" opacity="0.45" />
+    </pattern>
+    <style>
+      .floatSlow { animation: floatSlow 5.5s ease-in-out infinite; }
+      .floatMed { animation: floatMed 4.2s ease-in-out infinite; }
+      .pulseDot { animation: pulseDot 2.2s ease-in-out infinite; }
+      .flowLine { stroke-dasharray: 7 7; animation: flowDash 2.6s linear infinite; }
+      @keyframes floatSlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-7px); }
+      }
+      @keyframes floatMed {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+      }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.45; transform: scale(1.25); }
+      }
+      @keyframes flowDash {
+        to { stroke-dashoffset: -28; }
+      }
+    </style>
+  </defs>
+
+  <!-- Base Canvas -->
+  <rect width="1200" height="340" rx="18" fill="url(#bgGrad)" />
+  <rect width="1200" height="340" rx="18" fill="url(#dotGrid)" />
+  <rect width="1200" height="340" rx="18" fill="url(#glowBlue)" />
+  <rect width="1200" height="340" rx="18" fill="url(#glowEmerald)" />
+  <rect x="1" y="1" width="1198" height="338" rx="17" stroke="#1E293B" stroke-width="1.5" />
+
+  <!-- Top Pill Badge -->
+  <g transform="translate(56, 44)">
+    <rect width="296" height="30" rx="15" fill="#172554" stroke="#2563EB" stroke-opacity="0.55" />
+    <circle cx="18" cy="15" r="4" fill="#4ADE80" class="pulseDot" />
+    <text x="32" y="19" fill="#BFDBFE" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" font-weight="600" letter-spacing="0.4">
+      METERLINE INTERNSHIP · DETERMINISTIC FINOPS
+    </text>
+  </g>
+
+  <!-- Main Heading and Subtitle -->
+  <text x="56" y="124" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="44" font-weight="700" letter-spacing="-0.8">
+    TokenPilot
+  </text>
+  <text x="292" y="124" fill="#3B82F6" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="44" font-weight="700" letter-spacing="-0.8">
+    LLM Cost Optimizer
+  </text>
+
+  <text x="56" y="162" fill="#94A3B8" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="17" font-weight="400">
+    Audit monthly token spend across 6 providers, isolate 4 non-overlapping optimization slices,
+  </text>
+  <text x="56" y="186" fill="#94A3B8" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="17" font-weight="400">
+    and verify every downgrade, cache threshold, batch split, and smart-routing assumption cleanly.
+  </text>
+
+  <!-- Bottom Metrics Strip -->
+  <g transform="translate(56, 224)">
+    <rect width="154" height="68" rx="12" fill="url(#cardGlass)" stroke="#334155" />
+    <text x="16" y="25" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11" font-weight="600">MODEL CATALOGUE</text>
+    <text x="16" y="51" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="21" font-weight="700">19 Models</text>
+    <text x="115" y="51" fill="#60A5FA" font-family="Inter, sans-serif" font-size="11" font-weight="600">6 Prov</text>
+
+    <g transform="translate(168, 0)">
+      <rect width="166" height="68" rx="12" fill="url(#cardGlass)" stroke="#334155" />
+      <text x="16" y="25" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11" font-weight="600">OPTIMIZATION MATH</text>
+      <text x="16" y="51" fill="#4ADE80" font-family="Inter, sans-serif" font-size="21" font-weight="700">6 Stages</text>
+      <text x="108" y="51" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11" font-weight="600">0 Overlap</text>
+    </g>
+
+    <g transform="translate(348, 0)">
+      <rect width="158" height="68" rx="12" fill="url(#cardGlass)" stroke="#334155" />
+      <text x="16" y="25" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11" font-weight="600">TEST SUITE</text>
+      <text x="16" y="51" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="21" font-weight="700">37 / 37</text>
+      <text x="88" y="51" fill="#4ADE80" font-family="Inter, sans-serif" font-size="11" font-weight="600">Passing</text>
+    </g>
+
+    <g transform="translate(520, 0)">
+      <rect width="166" height="68" rx="12" fill="url(#cardGlass)" stroke="#334155" />
+      <text x="16" y="25" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11" font-weight="600">DEPLOYMENT COST</text>
+      <text x="16" y="51" fill="#60A5FA" font-family="Inter, sans-serif" font-size="21" font-weight="700">₹0 Free</text>
+      <text x="92" y="51" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11" font-weight="600">MVP Stack</text>
+    </g>
+  </g>
+
+  <!-- Right 3D Isometric Animated Visual -->
+  <g transform="translate(835, 34)">
+    <!-- Subtle Orbit Ring -->
+    <ellipse cx="165" cy="148" rx="138" ry="62" stroke="#2563EB" stroke-opacity="0.35" stroke-width="1.5" class="flowLine" />
+    <ellipse cx="165" cy="148" rx="112" ry="44" stroke="#4ADE80" stroke-opacity="0.25" stroke-width="1.2" />
+
+    <!-- Bottom 3D Savings Slab (Green) -->
+    <g transform="translate(95, 165)" class="floatMed">
+      <polygon points="70,0 140,34 70,68 0,34" fill="url(#greenTop)" />
+      <polygon points="0,34 70,68 70,96 0,62" fill="url(#greenLeft)" />
+      <polygon points="140,34 70,68 70,96 140,62" fill="url(#greenRight)" />
+      <polygon points="70,4 134,35 70,66 6,35" fill="none" stroke="#BBF7D0" stroke-opacity="0.45" stroke-width="1" />
+    </g>
+
+    <!-- Middle 3D Engine Slab (Dark Glass) -->
+    <g transform="translate(95, 114)" class="floatSlow">
+      <polygon points="70,0 140,34 70,68 0,34" fill="#1E293B" stroke="#3B82F6" stroke-width="1.2" />
+      <polygon points="0,34 70,68 70,92 0,58" fill="#0F172A" stroke="#334155" stroke-width="1" />
+      <polygon points="140,34 70,68 70,92 140,58" fill="#1E293B" stroke="#334155" stroke-width="1" />
+    </g>
+
+    <!-- Top 3D Token Cube (Primary Blue) -->
+    <g transform="translate(105, 48)" class="floatSlow">
+      <polygon points="60,0 120,30 60,60 0,30" fill="url(#cubeTop)" />
+      <polygon points="0,30 60,60 60,104 0,74" fill="url(#cubeLeft)" />
+      <polygon points="120,30 60,60 60,104 120,74" fill="url(#cubeRight)" />
+      <polygon points="60,4 114,31 60,58 6,31" fill="none" stroke="#DBEAFE" stroke-opacity="0.6" stroke-width="1.2" />
+      <text x="50" y="36" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="16" font-weight="800">$</text>
+    </g>
+
+    <!-- Floating Mini Satellite Pills -->
+    <g transform="translate(18, 44)" class="floatMed">
+      <rect width="92" height="32" rx="8" fill="#0F172A" fill-opacity="0.92" stroke="#3B82F6" stroke-opacity="0.7" />
+      <text x="12" y="20" fill="#93C5FD" font-family="monospace" font-size="11" font-weight="700">1M tok / USD</text>
+    </g>
+    <g transform="translate(226, 214)" class="floatSlow">
+      <rect width="102" height="32" rx="8" fill="#052E16" fill-opacity="0.92" stroke="#22C55E" stroke-opacity="0.75" />
+      <text x="12" y="20" fill="#86EFAC" font-family="monospace" font-size="11" font-weight="700">Zod Validated</text>
+    </g>
+  </g>
+</svg>
