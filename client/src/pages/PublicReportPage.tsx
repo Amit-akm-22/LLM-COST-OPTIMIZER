@@ -10,7 +10,7 @@ import { SavingsChart } from '../components/results/SavingsChart';
 import { WorkloadBreakdownCard } from '../components/results/WorkloadBreakdownCard';
 import { WorkloadSummaryTable } from '../components/results/WorkloadSummaryTable';
 import { CLIENT_BRANDING } from '../config/branding';
-import { extractApiError, fetchPublicReportApi } from '../services/api';
+import { API_BASE_URL, extractApiError, fetchPublicReportApi } from '../services/api';
 import type { PublicReportDto } from '../types/optimizer';
 import { formatUsd } from '../utils/formatters';
 
@@ -56,7 +56,7 @@ export function PublicReportPage() {
     if (!report) {
       return;
     }
-    const apiBase = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+    const apiBase = API_BASE_URL.replace(/\/$/, '');
     const resolvedOgUrl = apiBase.startsWith('http')
       ? `${apiBase}/reports/${report.publicId}/og.svg`
       : `${window.location.origin}${apiBase}/reports/${report.publicId}/og.svg`;

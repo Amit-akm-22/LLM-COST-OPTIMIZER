@@ -111,7 +111,7 @@ npm --prefix client run dev
 ```bash
 npm run typecheck  # Type-checks both server (tsc --noEmit) and client (tsc -b)
 npm run lint       # Runs ESLint across server and client
-npm run test       # Runs Vitest suites (27 server + 9 client tests)
+npm run test       # Runs Vitest suites (27 server + 10 client tests)
 npm run build      # Compiles server/dist/server.js and client/dist/
 npm --prefix server run start  # Starts production API (node dist/server.js)
 ```
@@ -157,7 +157,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for system flowcharts, data flow, securit
 ## Important Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md) — System design, Mermaid flowchart, data flow, cost controls, and 10K/day scaling.
-- [TESTS.md](TESTS.md) — Vitest + Supertest suite inventory, commands, and actual executed results (`36/36` tests).
+- [TESTS.md](TESTS.md) — Vitest + Supertest suite inventory, commands, and actual executed results (`37/37` tests).
 - [.github/workflows/ci.yml](.github/workflows/ci.yml) — Automated GitHub Actions lint, typecheck, test, and build workflow.
 - [PRICING_SOURCES.md](PRICING_SOURCES.md) — Audited pricing sheet across all 19 catalogue entries and official sources.
 - [MODEL_TIERS.md](MODEL_TIERS.md) — Task-by-task quality tiers (`Frontier`, `Strong Mid-tier`, `Economical`) with benchmark sources.

@@ -10,7 +10,25 @@ import type {
   WorkloadLineInput,
 } from '../types/optimizer';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').trim();
+export function normalizeApiBaseUrl(rawUrl: string | undefined): string {
+  const trimmed = (rawUrl || '/api').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return '/api';
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.pathname === '' || parsed.pathname === '/') {
+        return `${parsed.origin}/api`;
+      }
+    } catch {
+      // Fall back to trimmed string below if URL parsing fails
+    }
+  }
+  return trimmed;
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

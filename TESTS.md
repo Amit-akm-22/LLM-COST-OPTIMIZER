@@ -40,7 +40,7 @@ npm --prefix client run test
 
 ---
 
-## 5. Test Coverage by Module (`36` Total Tests Across `7` Test Files)
+## 5. Test Coverage by Module (`37` Total Tests Across `7` Test Files)
 
 ### A. Deterministic Cost Engine (`server/tests/optimizer.test.ts` — `16` tests)
 
@@ -84,14 +84,14 @@ npm --prefix client run test
 | 3 | `rejects invalid lead emails and honeypot spam submissions` | Confirms HTTP `400` rejection on malformed email or populated honeypot `website` field. |
 | 4 | `persists optimization toggle flags accurately when creating shareable reports` | Verifies disabled downgrade/routing/committed flags persist accurately on `POST /api/reports`. |
 
-### D. Frontend Unit & State Tests (`client/src/` — `9` tests across `4` files)
+### D. Frontend Unit & State Tests (`client/src/` — `10` tests across `4` files)
 
 | File | Tests | What It Verifies |
 |---|---:|---|
 | `client/src/utils/formatters.test.ts` | 2 | Verifies USD 2-decimal vs 6-decimal sub-cent formatting (`formatUsd`, `formatUsdDetailed`), `isSubCentNonZero`, `roundsToZeroAtTwoDecimals`, token formatting, and `workloadLineClientSchema` / `leadFormSchema`. |
 | `client/src/context/ThemeContext.test.ts` | 3 | Verifies Dark Mode default (`'dark'`), `localStorage` recovery/error resilience, invalid theme fallback, and `applyThemeToDocument()` toggling. |
 | `client/src/context/WorkloadContext.test.ts` | 2 | Verifies `applyWorkloadPatch()` updates manual token sizes without corrupting request counts and `readJsonStorage()` safely rejects corrupted/non-array `localStorage` data. |
-| `client/src/services/api.test.ts` | 2 | Verifies HTML SPA rewrite strings (`<!doctype html>...`) and missing `models` payloads are rejected explicitly with `VITE_API_BASE_URL` configuration guidance instead of letting `models` become `undefined`. |
+| `client/src/services/api.test.ts` | 3 | Verifies `normalizeApiBaseUrl()` appends `/api` to bare Render origins, HTML SPA rewrite strings (`<!doctype html>...`) are rejected with `VITE_API_BASE_URL` guidance, and missing `models` payloads fail explicitly. |
 
 ---
 
@@ -99,9 +99,9 @@ npm --prefix client run test
 
 Executed cleanly via `npm run test` (`vitest run` on both packages):
 
-- **Server (`server/`):** `3` test files passed, **`27 / 27` tests passed**, `0` skipped, `0` failed (`3.45s`).
-- **Client (`client/`):** `4` test files passed, **`9 / 9` tests passed**, `0` skipped, `0` failed (`2.48s`).
-- **Combined Total:** **`36 / 36` automated tests passing**, plus `npm run typecheck`, `npm run lint`, and `npm run build` passing (`0` errors, `0` warnings).
+- **Server (`server/`):** `3` test files passed, **`27 / 27` tests passed**, `0` skipped, `0` failed (`3.19s`).
+- **Client (`client/`):** `4` test files passed, **`10 / 10` tests passed**, `0` skipped, `0` failed (`2.42s`).
+- **Combined Total:** **`37 / 37` automated tests passing**, plus `npm run typecheck`, `npm run lint`, and `npm run build` passing (`0` errors, `0` warnings).
 
 ---
 
