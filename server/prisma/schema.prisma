@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ModelCatalogue {
+  id                          String   @id @default(cuid())
+  provider                    String
+  modelId                     String   @unique
+  displayName                 String
+  category                    String
+  pricingStatus               String
+  currency                    String   @default("USD")
+  pricingUnit                 String   @default("per_1m_tokens")
+  contextWindow               Int
+  inputPricePerMillion        Float?
+  outputPricePerMillion       Float?
+  cachedInputPricePerMillion  Float?
+  cacheWrite5mPricePerMillion Float?
+  cacheWrite1hPricePerMillion Float?
+  cacheStoragePricePer1MPerHr Float?
+  batchInputPricePerMillion   Float?
+  batchOutputPricePerMillion  Float?
+  batchCachedInputPricePerM   Float?
+  peakInputPricePerMillion    Float?
+  peakOutputPricePerMillion   Float?
+  peakCachedInputPricePerM    Float?
+  longContextThresholdTokens  Int?
+  longContextInputMultiplier  Float?
+  longContextOutputMultiplier Float?
+  supportsCaching             Boolean  @default(false)
+  minCacheTokens              Int?
+  supportsBatch               Boolean  @default(false)
+  allowsBatchWithCaching      Boolean  @default(true)
+  pricingNotes                String?
+  sourceUrl                   String
+  docsUrl                     String
+  lastVerifiedAt              DateTime
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+
+  @@index([provider])
+  @@index([category])
+}
+
+model PricingSnapshot {
+  id            String           @id @default(cuid())
+  versionTag    String           @unique
+  capturedAt    DateTime         @default(now())
+  catalogueJson Json
+  reports       WorkloadReport[]
+}
+
+model WorkloadReport {
+  id                     String          @id @default(cuid())
+  publicId               String          @unique
+  pricingSnapshotId      String
+  pricingSnapshot        PricingSnapshot @relation(fields: [pricingSnapshotId], references: [id])
+  preferSameProvider     Boolean         @default(false)
+  currency               String          @default("USD")
+  currentMonthlyCost     Float?
+  optimizedMonthlyCost   Float?
+  monthlySavings         Float?
+  annualSavings          Float?
+  percentageReduction    Float?
+  hasUnpricedWorkloads   Boolean         @default(false)
+  breakdownJson          Json
+  lines                  WorkloadLine[]
+  leads                  Lead[]
+  createdAt              DateTime        @default(now())
+
+  @@index([createdAt])
+}
+
+model WorkloadLine {
+  id                   String         @id @default(cuid())
+  reportId             String
+  report               WorkloadReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  label                String
+  provider             String
+  modelId              String
+  requestsPerMonth     Int
+  avgInputTokens       Int
+  avgOutputTokens      Int
+  taskType             String
+  qualityRequirement   String
+  repeatedPrefixShare  Float
+  batchableShare       Float
+  isAiEstimated        Boolean        @default(false)
+  resultJson           Json
+  createdAt            DateTime       @default(now())
+
+  @@index([reportId])
+}
+
+model Lead {
+  id               String          @id @default(cuid())
+  reportId         String?
+  report           WorkloadReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  email            String
+  companyName      String?
+  role             String?
+  monthlySpendBand String?
+  notifyPriceDrops Boolean         @default(false)
+  emailSent        Boolean         @default(false)
+  emailError       String?
+  ipHash           String?
+  createdAt        DateTime        @default(now())
+
+  @@index([email])
+  @@index([reportId])
+  @@index([createdAt])
+}
+
+model DailyAiUsage {
+  dateKey          String   @id
+  callCount        Int      @default(0)
+  estimatedTokens  Int      @default(0)
+  estimatedCostUsd Float    @default(0)
+  updatedAt        DateTime @updatedAt
+}
