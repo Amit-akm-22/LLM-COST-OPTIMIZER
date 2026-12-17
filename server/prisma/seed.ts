@@ -1,3 +1,4 @@
+import '../src/config/env.js';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { MODEL_CATALOGUE, PRICING_CATALOGUE_VERSION } from '../src/data/modelCatalogue.js';
 

@@ -82,7 +82,7 @@ cp client/.env.example client/.env
 ```bash
 npm run db:generate
 # When DATABASE_URL points to your PostgreSQL / Neon instance:
-npm --prefix server exec prisma db push
+npm run db:push
 npm run db:seed
 ```
 
@@ -198,5 +198,5 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for system flowcharts, data flow, securit
 
 - **Deployed App URL:** `[Pending — awaiting push of local main commits & Vercel/Render provisioning]`
 - **Frontend Target (Vercel Hobby Plan):** Configured via [vercel.json](vercel.json) (repo root) and [client/vercel.json](client/vercel.json) (for `Root Directory = client`). Set `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api`.
-- **Backend Target (Render Free Web Service):** Configured via [render.yaml](render.yaml) (`rootDir: server`, `buildCommand: npm install --include=dev && npx prisma generate && npm run build`, `startCommand: sh -c 'if [ -n "$DATABASE_URL" ]; then npx prisma db push --skip-generate; fi && npm run start'`, `healthCheckPath: /api/health`).
+- **Backend Target (Render Free Web Service):** Configured via [render.yaml](render.yaml) (`rootDir: server`, `buildCommand: npm install --include=dev && npx prisma generate && npm run build`, `startCommand: sh -c 'if [ -n "$DATABASE_URL" ]; then npx prisma db push --skip-generate || (sleep 5 && npx prisma db push --skip-generate) || echo "WARNING prisma db push failed on boot"; fi && npm run start'`, `healthCheckPath: /api/health`).
 - **Free-Tier Limitations:** Render free instances spin down after 15 minutes of inactivity (~30–50s cold start; Axios client timeout set to `60,000ms` to accommodate wakeup). Neon auto-suspends after 5 minutes idle. Groq free tier enforces strict per-minute/per-day rate caps plus our `$5.00/day` guard. Resend free tier allows 3,000 emails/month (100/day); report URLs remain saved and copyable even if email fails.

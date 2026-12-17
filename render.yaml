@@ -5,7 +5,7 @@ services:
     plan: free
     rootDir: server
     buildCommand: npm install --include=dev && npx prisma generate && npm run build
-    startCommand: sh -c 'if [ -n "$DATABASE_URL" ]; then npx prisma db push --skip-generate; fi && npm run start'
+    startCommand: sh -c 'if [ -n "$DATABASE_URL" ]; then npx prisma db push --skip-generate || (sleep 5 && npx prisma db push --skip-generate) || echo "WARNING prisma db push failed on boot"; fi && npm run start'
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
