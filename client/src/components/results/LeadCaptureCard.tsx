@@ -58,6 +58,10 @@ export function LeadCaptureCard({
 
   useEffect(() => {
     setPublicId(existingPublicId);
+    if (!existingPublicId) {
+      setResult(null);
+      setSubmitError(null);
+    }
   }, [existingPublicId]);
 
   useEffect(() => {

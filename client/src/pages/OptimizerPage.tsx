@@ -195,6 +195,12 @@ export function OptimizerPage() {
             )}
 
             <ResultsReportView
+              key={lastAnalysis.workloads
+                .map(
+                  (w) =>
+                    `${w.workloadId}:${w.monthlyInputTokens}:${w.monthlyOutputTokens}:${w.steps.afterCommittedCapacityCost ?? 'na'}`,
+                )
+                .join('|')}
               analysis={lastAnalysis}
               workloads={workloads}
               preferSameProvider={preferSameProvider}
