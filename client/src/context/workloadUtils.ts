@@ -102,16 +102,62 @@ export interface WorkloadStoreValue {
 
 export const WorkloadContext = createContext<WorkloadStoreValue | null>(null);
 
-export function readJsonStorage<T>(key: string, fallback: T): T {
+export function readJsonStorage<T>(
+  key: string,
+  fallback: T,
+  validate?: (value: unknown) => value is T,
+  storage?: Pick<Storage, 'getItem'>,
+): T {
   try {
-    const raw = localStorage.getItem(key);
+    const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+    const raw = store?.getItem(key);
     if (!raw) {
       return fallback;
     }
-    return JSON.parse(raw) as T;
+    const parsed: unknown = JSON.parse(raw);
+    if (validate && !validate(parsed)) {
+      return fallback;
+    }
+    return parsed as T;
   } catch {
     return fallback;
   }
+}
+
+export function isValidWorkloadArray(value: unknown): value is WorkloadLineInput[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        typeof item === 'object' &&
+        item !== null &&
+        typeof (item as WorkloadLineInput).id === 'string' &&
+        typeof (item as WorkloadLineInput).requestsPerMonth === 'number',
+    )
+  );
+}
+
+export function isBooleanValue(value: unknown): value is boolean {
+  return typeof value === 'boolean';
+}
+
+export function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string';
+}
+
+export function isValidAnalysisOrNull(
+  value: unknown,
+): value is OptimizationAnalysisResult | null {
+  if (value === null) {
+    return true;
+  }
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Array.isArray((value as OptimizationAnalysisResult).workloads) &&
+    typeof (value as OptimizationAnalysisResult).totals === 'object' &&
+    (value as OptimizationAnalysisResult).totals !== null
+  );
 }
 
 export function applyWorkloadPatch(

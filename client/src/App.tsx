@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ThemeProvider } from './context/ThemeContext';
 import { WorkloadProvider } from './context/WorkloadContext';
 import { LandingPage } from './pages/LandingPage';
@@ -34,21 +35,23 @@ function RouteLoadingFallback() {
 export function App() {
   return (
     <ThemeProvider>
-      <WorkloadProvider>
-        <BrowserRouter>
-          <Suspense fallback={<RouteLoadingFallback />}>
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/optimize" element={<OptimizerPage />} />
-              <Route path="/pricing" element={<PricingMethodologyPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/results" element={<ResultsPage />} />
-              <Route path="/report/:publicId" element={<PublicReportPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </WorkloadProvider>
+      <ErrorBoundary>
+        <WorkloadProvider>
+          <BrowserRouter>
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/optimize" element={<OptimizerPage />} />
+                <Route path="/pricing" element={<PricingMethodologyPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/results" element={<ResultsPage />} />
+                <Route path="/report/:publicId" element={<PublicReportPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </WorkloadProvider>
+      </ErrorBoundary>
     </ThemeProvider>
   );
 }

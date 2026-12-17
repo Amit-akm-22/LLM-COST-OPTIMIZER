@@ -65,9 +65,12 @@ export function OptimizerWorkspace({
     setModelsError(null);
     try {
       const [modelsData] = await Promise.all([fetchModelsApi(), fetchHealthApi()]);
-      setModels(modelsData.models);
-      onMetaLoaded?.(modelsData.meta);
+      setModels(Array.isArray(modelsData?.models) ? modelsData.models : []);
+      if (modelsData?.meta) {
+        onMetaLoaded?.(modelsData.meta);
+      }
     } catch (err) {
+      setModels([]);
       setModelsError(extractApiError(err).message);
     } finally {
       setLoadingModels(false);

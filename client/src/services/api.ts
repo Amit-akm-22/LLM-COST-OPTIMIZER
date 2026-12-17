@@ -10,7 +10,7 @@ import type {
   WorkloadLineInput,
 } from '../types/optimizer';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').trim();
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -18,6 +18,50 @@ export const apiClient = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+export function buildNonJsonApiErrorMessage(
+  apiBaseUrl: string = API_BASE_URL,
+  isProd: boolean = import.meta.env.PROD,
+): string {
+  if (isProd && apiBaseUrl.startsWith('/')) {
+    return 'Backend API returned HTML instead of JSON. Set VITE_API_BASE_URL in Vercel Environment Variables to your deployed Render backend URL (e.g. https://your-service.onrender.com/api) and redeploy.';
+  }
+  return 'Backend API returned an unexpected non-JSON response. Confirm the TokenPilot Express server is running and reachable.';
+}
+
+export function assertJsonPayload(
+  data: unknown,
+  apiBaseUrl: string = API_BASE_URL,
+  isProd: boolean = import.meta.env.PROD,
+): Record<string, unknown> {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    throw new Error(buildNonJsonApiErrorMessage(apiBaseUrl, isProd));
+  }
+  return data as Record<string, unknown>;
+}
+
+export function parseModelsPayload(
+  data: unknown,
+  apiBaseUrl: string = API_BASE_URL,
+  isProd: boolean = import.meta.env.PROD,
+): {
+  meta: CatalogueMetadata;
+  models: ModelCatalogueItem[];
+} {
+  const obj = assertJsonPayload(data, apiBaseUrl, isProd);
+  if (!Array.isArray(obj.models) || typeof obj.meta !== 'object' || obj.meta === null) {
+    throw new Error(buildNonJsonApiErrorMessage(apiBaseUrl, isProd));
+  }
+  return {
+    meta: obj.meta as CatalogueMetadata,
+    models: obj.models as ModelCatalogueItem[],
+  };
+}
+
+apiClient.interceptors.response.use((response) => {
+  assertJsonPayload(response.data);
+  return response;
 });
 
 export interface ApiErrorInfo {
@@ -76,7 +120,16 @@ export async function fetchHealthApi(): Promise<{
   aiDailyBudget: DailyBudgetStatus;
 }> {
   const { data } = await apiClient.get('/health');
-  return data;
+  const obj = assertJsonPayload(data);
+  if (typeof obj.status !== 'string') {
+    throw new Error(buildNonJsonApiErrorMessage());
+  }
+  return obj as {
+    status: string;
+    aiEnabled: boolean;
+    database: string;
+    aiDailyBudget: DailyBudgetStatus;
+  };
 }
 
 export async function fetchModelsApi(): Promise<{
@@ -84,14 +137,18 @@ export async function fetchModelsApi(): Promise<{
   models: ModelCatalogueItem[];
 }> {
   const { data } = await apiClient.get('/models');
-  return data;
+  return parseModelsPayload(data);
 }
 
 export async function parsePlainEnglishIntakeApi(
   description: string,
 ): Promise<IntakeParseResponse> {
   const { data } = await apiClient.post('/intake/parse', { description });
-  return data;
+  const obj = assertJsonPayload(data);
+  if (!Array.isArray(obj.workloads)) {
+    throw new Error(buildNonJsonApiErrorMessage());
+  }
+  return obj as unknown as IntakeParseResponse;
 }
 
 export async function analyzeWorkloadsApi(params: {
@@ -102,7 +159,11 @@ export async function analyzeWorkloadsApi(params: {
   enableCommittedCapacity?: boolean;
 }): Promise<OptimizationAnalysisResult> {
   const { data } = await apiClient.post('/optimizer/analyze', params);
-  return data;
+  const obj = assertJsonPayload(data);
+  if (!Array.isArray(obj.workloads) || typeof obj.totals !== 'object' || obj.totals === null) {
+    throw new Error(buildNonJsonApiErrorMessage());
+  }
+  return obj as unknown as OptimizationAnalysisResult;
 }
 
 export async function createShareReportApi(params: {
@@ -113,12 +174,25 @@ export async function createShareReportApi(params: {
   enableCommittedCapacity?: boolean;
 }): Promise<{ report: PublicReportDto; shareUrl: string }> {
   const { data } = await apiClient.post('/reports', params);
-  return data;
+  const obj = assertJsonPayload(data);
+  if (!obj.report || typeof obj.report !== 'object') {
+    throw new Error(buildNonJsonApiErrorMessage());
+  }
+  return obj as unknown as { report: PublicReportDto; shareUrl: string };
 }
 
 export async function fetchPublicReportApi(publicId: string): Promise<PublicReportDto> {
   const { data } = await apiClient.get(`/reports/${encodeURIComponent(publicId)}`);
-  return data;
+  const obj = assertJsonPayload(data);
+  if (
+    !Array.isArray(obj.workloads) ||
+    typeof obj.totals !== 'object' ||
+    obj.totals === null ||
+    typeof obj.publicId !== 'string'
+  ) {
+    throw new Error(buildNonJsonApiErrorMessage());
+  }
+  return obj as unknown as PublicReportDto;
 }
 
 export async function submitLeadApi(payload: {
@@ -131,5 +205,9 @@ export async function submitLeadApi(payload: {
   website?: string;
 }): Promise<LeadCaptureResponse> {
   const { data } = await apiClient.post('/leads', payload);
-  return data;
+  const obj = assertJsonPayload(data);
+  if (typeof obj.leadId !== 'string' || typeof obj.emailSent !== 'boolean') {
+    throw new Error(buildNonJsonApiErrorMessage());
+  }
+  return obj as unknown as LeadCaptureResponse;
 }

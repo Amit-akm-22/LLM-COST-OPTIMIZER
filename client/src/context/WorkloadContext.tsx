@@ -3,6 +3,10 @@ import type { OptimizationAnalysisResult, WorkloadLineInput } from '../types/opt
 import {
   applyWorkloadPatch,
   createBlankWorkload,
+  isBooleanValue,
+  isNullableString,
+  isValidAnalysisOrNull,
+  isValidWorkloadArray,
   readJsonStorage,
   SAMPLE_WORKLOAD_PRESET,
   WORKLOAD_STORAGE_KEYS,
@@ -11,25 +15,37 @@ import {
 
 export function WorkloadProvider({ children }: { children: ReactNode }) {
   const [workloads, setWorkloads] = useState<WorkloadLineInput[]>(() =>
-    readJsonStorage<WorkloadLineInput[]>(WORKLOAD_STORAGE_KEYS.workloads, []),
+    readJsonStorage<WorkloadLineInput[]>(
+      WORKLOAD_STORAGE_KEYS.workloads,
+      [],
+      isValidWorkloadArray,
+    ),
   );
   const [preferSameProviderState, setPreferSameProviderState] = useState<boolean>(() =>
-    readJsonStorage<boolean>(WORKLOAD_STORAGE_KEYS.preferSameProvider, false),
+    readJsonStorage<boolean>(WORKLOAD_STORAGE_KEYS.preferSameProvider, false, isBooleanValue),
   );
   const [enableModelDowngradeState, setEnableModelDowngradeState] = useState<boolean>(() =>
-    readJsonStorage<boolean>(WORKLOAD_STORAGE_KEYS.enableModelDowngrade, true),
+    readJsonStorage<boolean>(WORKLOAD_STORAGE_KEYS.enableModelDowngrade, true, isBooleanValue),
   );
   const [enableSmartRoutingState, setEnableSmartRoutingState] = useState<boolean>(() =>
-    readJsonStorage<boolean>(WORKLOAD_STORAGE_KEYS.enableSmartRouting, true),
+    readJsonStorage<boolean>(WORKLOAD_STORAGE_KEYS.enableSmartRouting, true, isBooleanValue),
   );
   const [enableCommittedCapacityState, setEnableCommittedCapacityState] = useState<boolean>(() =>
-    readJsonStorage<boolean>(WORKLOAD_STORAGE_KEYS.enableCommittedCapacity, true),
+    readJsonStorage<boolean>(
+      WORKLOAD_STORAGE_KEYS.enableCommittedCapacity,
+      true,
+      isBooleanValue,
+    ),
   );
   const [lastAnalysis, setLastAnalysis] = useState<OptimizationAnalysisResult | null>(() =>
-    readJsonStorage<OptimizationAnalysisResult | null>(WORKLOAD_STORAGE_KEYS.lastAnalysis, null),
+    readJsonStorage<OptimizationAnalysisResult | null>(
+      WORKLOAD_STORAGE_KEYS.lastAnalysis,
+      null,
+      isValidAnalysisOrNull,
+    ),
   );
   const [lastPublicId, setLastPublicId] = useState<string | null>(() =>
-    readJsonStorage<string | null>(WORKLOAD_STORAGE_KEYS.lastPublicId, null),
+    readJsonStorage<string | null>(WORKLOAD_STORAGE_KEYS.lastPublicId, null, isNullableString),
   );
 
   useEffect(() => {

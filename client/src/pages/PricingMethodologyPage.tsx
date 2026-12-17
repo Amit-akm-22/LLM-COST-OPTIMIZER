@@ -56,9 +56,10 @@ export function PricingMethodologyPage() {
     setError(null);
     try {
       const res = await fetchModelsApi();
-      setModels(res.models);
-      setMeta(res.meta);
+      setModels(Array.isArray(res?.models) ? res.models : []);
+      setMeta(res?.meta ?? null);
     } catch (err) {
+      setModels([]);
       setError(extractApiError(err).message);
     } finally {
       setLoading(false);
