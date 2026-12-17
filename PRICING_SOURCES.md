@@ -1,8 +1,10 @@
 # Pricing Sources & Verification Record (`PRICING_SOURCES.md`)
 
-All prices below are in **USD per 1,000,000 tokens** and match the active dataset in `server/src/data/modelCatalogue.ts` (last audited **2026-12-15**, snapshot tag `2026-12-15.v2`).
+All prices below are in **USD per 1,000,000 tokens** and match the active dataset in `server/src/data/modelCatalogue.ts` (snapshot `2026-12-15.v2`, originally compiled **2026-12-15**, and live cross-checked via web search against official provider documentation on **2026-12-17**).
 
 Unpublished or Enterprise Contact-Sales rates are strictly stored as `null` (rendered as `N/A`)—never assumed `$0`. Historical/deprecated baselines (`gpt-4.1`) and evaluation `preview` models are explicitly flagged and excluded from automated downgrade target rankings.
+
+*(Note: Application pricing values in `modelCatalogue.ts` were intentionally NOT altered during documentation generation; any discrepancy observed during the 2026-12-17 live check is documented honestly in Section 3 below.)*
 
 ---
 
@@ -43,10 +45,12 @@ Unpublished or Enterprise Contact-Sales rates are strictly stored as `null` (ren
 
 ---
 
-## 3. Catalogue Notes, Coverage Gaps & Disclosed Mismatches
+## 3. Catalogue Notes, Live Check (`2026-12-17`) & Disclosed Mismatches
 
-1. **DeepSeek Two-Model Lineup:** DeepSeek officially serves two active text API models (`deepseek-v4-pro` flagship and `deepseek-flash` mid-tier) following the July 24, 2026 retirement of legacy `deepseek-chat`/`deepseek-reasoner`. Rather than fabricating a 3rd smallest DeepSeek SKU, this gap is explicitly tracked in `CATALOGUE_METADATA.knownGaps`.
-2. **Groq Enterprise Contact-Sales Model & Rate Verification:** `llama-3.1-8b-instant` does not publish public token pricing (`null`), leaving two fully priced active GA models (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`) plus one preview model (`qwen/qwen3.8-27b`) on Groq. Note also that `modelCatalogue.ts` uses the verified live `groq.com/pricing` figures (`$0.33/$0.71/$0.17` for `120B` and `$0.17/$0.36/$0.09` for `20B`) rather than older third-party snippets (`$0.15/$0.60` / `$0.075/$0.30`).
-3. **Mistral Caching Support (`mistral-small-4`, `ministral-3-3b`):** Current `docs.mistral.ai/infrastructures/inference/pricing/` lists cached input as `"-"` (`null`) for both `mistral-small-4` and `ministral-3-3b`, unlike `mistral-large-4` (`$0.07`). Accordingly, caching yields exact `$0` for those two models in the optimizer.
-4. **Anthropic & OpenAI Baseline Entries:** `claude-haiku-4-5` (`active`, legacy `$1/$5`) and `gpt-4.1` (`deprecated`, shutdown Jan 14, 2027) remain in the catalogue so existing teams running those models receive exact baseline billing rather than silent substitutions (`gpt-4.1` is strictly blocked from target downgrade recommendations).
-5. **Time-Dependent & Unmodeled Conditions:** DeepSeek UTC Peak windows (`2×`) are explicitly user-selectable (`off_peak` default, `peak`, `blended` `20.83%`). Gemini cache **storage** fees (`$4.50` / `$1.00` per 1M/hr) are documented in `cacheLifetimeNote`, though `cachingCalculator.ts` does not automatically compute hourly storage duration charges unless explicitly added in a future release.
+Live web verification on **2026-12-17** confirmed exact price parity for OpenAI (`gpt-5.4`, `gpt-5.2`, `gpt-5.4-mini`, `gpt-4.1`), Anthropic Opus/Sonnet 5.5, Google (`gemini-3.1-pro-preview`, `gemini-3.1-flash-lite`), Mistral (`mistral-large-4`, `mistral-small-4`, `ministral-3-3b`), DeepSeek (`deepseek-flash`), and Groq (`qwen/qwen3.8-27b`, `llama-3.1-8b-instant` Contact Sales). The following verified gaps and mismatches are preserved transparently without altering application code silently:
+
+1. **Anthropic Legacy Haiku vs. Live Haiku 5.5:** Official Anthropic documentation currently highlights **Claude Haiku 5.5** (`$0.10 / $0.50` per 1M for prompts `<=100K`, `$0.50 / $2.50` `>100K`, `$0.01` cached), whereas `modelCatalogue.ts` still carries **`claude-haiku-4-5`** (`$1.00 / $5.00`, `$0.10` cached) as an active legacy SKU. Updating `modelCatalogue.ts` to add `claude-haiku-5-5` would require user approval for catalogue modification.
+2. **Google Gemini Flash Updates:** Current Google Gemini docs also publish introductory promotional pricing for **Gemini 3.8 Flash** (`$0.75 / $3.75` through Dec 31, 2026; standardizing to `$1.50 / $7.50` Jan 1, 2027), alongside `gemini-3.5-flash` (`$1.50 / $9.00` in app vs `$0.50–$1.50 / $3.00–$9.00` observed across Flash variants).
+3. **DeepSeek Two-Model Lineup:** DeepSeek officially serves two active text API models (`deepseek-v4-pro` flagship and `deepseek-flash` mid-tier) following the July 24, 2026 retirement of legacy `deepseek-chat`/`deepseek-reasoner`. Rather than fabricating a 3rd smallest DeepSeek SKU, this gap is explicitly tracked in `CATALOGUE_METADATA.knownGaps`.
+4. **Groq Tier Spread & Enterprise Contact-Sales Model:** `llama-3.1-8b-instant` remains Enterprise Contact Sales (`null`), and `modelCatalogue.ts` retains the `$0.33/$0.71/$0.17` (`120B`) and `$0.17/$0.36/$0.09` (`20B`) list pricing (`groq.com/pricing`), whereas some third-party developer billing cards also show lower base tiers around `$0.15/$0.60` and `$0.075/$0.30`. Batch and caching strictly do NOT stack on Groq.
+5. **Mistral Caching & Context Storage:** Current Mistral inference docs list cached input as `"-"` (`null`) for `mistral-small-4` and `ministral-3-3b`, so caching produces exact `$0` savings. Gemini hourly cache storage fees (`$4.50` / `$1.00` per 1M/hr) are noted in `cacheLifetimeNote` but not billed automatically without user retention hours.

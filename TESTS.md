@@ -6,12 +6,18 @@ TokenPilot concentrates automated testing on deterministic invariants where sile
 
 ---
 
-## 2. Test Environment & 3. Test Framework and Libraries
+## 2. Test Environment
 
-- **Test Runner:** Vitest (`server`: `v3.0.9` / `vitest run` v3.2.7; `client`: `vitest run`)
-- **HTTP Integration Assertions:** Supertest `^7.0.0` wrapping Express `createApp()` with dependency-injected in-memory repositories (`MemoryReportRepository`, `createMemoryBudgetStore`) so test runs require zero live Postgres, Groq, or Resend network calls.
-- **Validation:** Zod schemas tested across both server and client suites.
-- **Runtime Environment:** Node test environment (`vitest.config.ts`).
+- **Execution Environment:** Node.js (`v20+`, verified on Node v24.14.0 & GitHub Actions Node 22) running Vitest in the Node test environment (`server/vitest.config.ts`).
+- **Isolation Strategy:** Database writes and daily budget tracking use injected in-memory repositories (`MemoryReportRepository`, `createMemoryBudgetStore`), and Groq intake extraction uses mock `GroqClientLike` doubles so tests execute deterministically with zero external API keys or network calls.
+
+---
+
+## 3. Test Framework and Libraries
+
+- **Vitest (`^3.0.9` / `vitest run` v3.2.7):** Runs all unit and integration suites across both `server/` and `client/`.
+- **Supertest (`^7.0.0`):** Executes live HTTP route tests against the Express app (`createApp()`) checking request validation, status codes, headers, OG SVGs, and PII redaction.
+- **Zod (`^3.24.2`):** Tested directly against valid, boundary, non-finite, and malformed schemas.
 
 ---
 

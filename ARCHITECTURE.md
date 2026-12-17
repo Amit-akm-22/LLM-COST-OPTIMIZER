@@ -11,20 +11,25 @@ The **Meterline LLM Cost Optimizer** (`TokenPilot`) is a client–server TypeScr
 ```mermaid
 flowchart LR
   U["User Browser"] --> FE["Frontend SPA (React 18, Vite, Tailwind v4)"]
-  FE -->|"Manual Edit / Preset"| WI["Workload Builder (WorkloadContext, localStorage)"]
-  FE -->|"POST /api/intake/parse"| AI["AI Intake Pipeline (Groq API, Daily Budget Guard)"]
+  FE -->|"Manual Config / Preset"| WI["Workload Input Builder"]
+  FE -->|"Plain-English Text"| AI["AI Intake Parser (Groq API + Budget Guard)"]
+  AI -->|"Editable Structured Drafts"| WI
 
-  WI -->|"POST /api/optimizer/analyze"| API["Backend Express API (Helmet, CORS, Rate Limit)"]
-  AI -->|"Validated Drafts Returned to User"| WI
-  API --> ZOD["Schema Validation (analyzeRequestSchema.strict)"]
-  ZOD --> CAT["Pricing Catalogue & Benchmark Tiers"]
-  CAT --> COST["Deterministic Cost Engine (pricingResolver, costEngine)"]
-  COST --> OPT["Sequential Optimization Engine (6 Disjoint Stages)"]
-  OPT --> REP["Optimization Results Report (KPIs, Charts, Tables)"]
-  OPT -->|"POST /api/reports"| DB[("Neon PostgreSQL (Prisma ORM / Memory Fallback)")]
-  API -->|"POST /api/leads"| EMAIL["Resend Email Delivery & Non-blocking Share URL"]
-  DB -->|"GET /api/reports/:publicId"| SHARE["Public Shareable URL & OG SVG"]
+  WI -->|"HTTP POST /api/optimizer/analyze"| API["Backend API (Express + Security Middleware)"]
+  API --> ZOD["Schema Validation (Zod Strict)"]
+  ZOD --> CAT["Pricing Catalogue (modelCatalogue.ts)"]
+  CAT --> COST["Cost Engine (pricingResolver + Baseline)"]
+  COST --> OPT["Optimization Engine (Downgrade, Cache, Batch, Routing, Committed)"]
+  OPT --> REP["Results Report (KPIs, Charts, Stage Breakdown, Top 3)"]
+  REP -->|"HTTP POST /api/reports"| DB[("Database: Neon PostgreSQL / Prisma ORM")]
+  DB -->|"HTTP POST /api/leads & GET /api/reports/:publicId"| SHARE["Email Delivery (Resend) & Shareable Public URL"]
 ```
+
+### Plain-English End-to-End Data Flow
+
+1. **Plain-English Intake to Structured Drafts:** When a user types a natural-language workload description (or skips straight to manual editing), `PlainEnglishIntake.tsx` sends the text to `POST /api/intake/parse`. The backend checks IP rate limits and reserves a conservative `$5/day` budget slot in `DailyAiUsage`, asks Groq for strict JSON matching `GROQ_RESPONSE_JSON_SCHEMA`, validates every field with Zod `.strict()`, marks any omitted or unverified fields as inferred/unknown without substituting unknown models, and returns editable workload drafts for the user to confirm in `WorkloadContext`.
+2. **Workload Processing in the Cost & Optimization Engine:** When the user clicks **Calculate Cost Optimization**, `OptimizerWorkspace` posts all validated workload lines and scenario toggles to `POST /api/optimizer/analyze`. The pure TypeScript engine resolves model-specific rate conditions (long-context multipliers, DeepSeek Peak/Off-Peak schedule, `null` Enterprise pricing) and passes unrounded dollar values through six sequential stages—Baseline Spend, Model Downgrade, Prompt Caching, Disjoint Batch Partitioning, Smart Routing, and Assumed 20% Committed Capacity—ensuring no request or token slice is discounted twice.
+3. **Results Generation, Storage & Sharing:** The backend returns the complete breakdown and Top 3 quality-compliant model alternatives to populate Step 3 (`ResultsReportView`) and `/results`. Only when the user clicks **Create Shareable URL** or **Email Me This Report** does the backend snapshot the anonymized analysis into Neon PostgreSQL (`WorkloadReport`) and optionally dispatch a Resend email (`Lead`), returning a PII-free `/report/:publicId` link.
 
 ---
 
@@ -155,9 +160,16 @@ Implemented cleanly across pure TypeScript functions (`pricingResolver.ts`, `cos
 
 ## 16. Error Handling and Fallback Behavior
 
-- Centralized Express `errorHandler` maps `ZodError` (`400`), `AiIntakeError` (`429`/`502`/`503`/`504` with `manualFallbackAvailable: true`), CORS rejections (`403`), and generic non-dev `500`s.
-- If Groq is unconfigured, timed out (`15s`), rate-limited (`429`), or over the `$5/day` cap, `PlainEnglishIntake` displays an informative warning banner while full manual entry and deterministic analysis remain operational.
-- Frontend Axios client sets a `60,000ms` timeout and distinguishes local dev network failures from Render free-tier cold-start delays in production (`extractApiError`).
+### LLM Cost and Latency Controls (Actual vs. Missing)
+
+- **Server-side API calls:** `GROQ_API_KEY` exists strictly in backend environment variables and is never bundled into frontend code.
+- **Input length limits:** Requests to `POST /api/intake/parse` must pass `10..2,500` character limits (`intakeParseRequestSchema`), and payloads cap at `100kb`.
+- **Request rate limits:** Express enforces `120 requests / 15 min` API-wide, `20 requests / hour` on AI intake, and `12 requests / hour` on lead emails per IP.
+- **Daily AI spending cap:** Before calling Groq, `dailyBudgetGuard.ts` atomically checks and reserves `2 ×` the conservative token ceiling (minimum `$0.005/call`) inside a PostgreSQL transaction on `DailyAiUsage` against `AI_DAILY_BUDGET_USD` (hard-capped at `<= $5.00/day`).
+- **Timeout behavior:** Groq SDK calls abort after `15,000ms` (`max_tokens: 1200`), mapping to HTTP `504` (`GROQ_TIMEOUT`); frontend Axios calls enforce `60,000ms` timeout (`api.ts`).
+- **Structured output validation:** `groqExtractionResponseSchema.strict()` parses JSON and rejects malformed syntax or extra properties before user review.
+- **Manual fallback when AI fails:** Any Groq error (`429`, `502`, `503`, `504`) sets `manualFallbackAvailable: true`, allowing uninterrupted manual calculation.
+- **Missing controls identified honestly:** Rate limiters use in-memory stores per Node process (not yet Redis-backed across replicas), Groq `429` errors fail fast to manual fallback without automated retry/backoff or fallback to a secondary LLM provider, and Resend lacks a separate pre-flight daily counter ahead of Resend's 100/day free cap.
 
 ---
 
