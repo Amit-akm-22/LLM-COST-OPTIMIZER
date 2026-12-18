@@ -25,9 +25,13 @@
 
 ## Project Overview
 
-The **Meterline LLM Cost Optimizer** (centralized in the application UI as **TokenPilot**) is a deterministic web application that estimates monthly LLM API expenditure and uncovers practical cost-reduction strategies across six model ecosystems without sacrificing output quality.
+- **Project:** `TokenPilot — LLM Cost Optimizer` · **Category:** `Full Stack` · **Year:** `2026` · **Accent Color:** `#7EB8F7`
+- **Live App:** https://llm-cost-optimizer-five-liart.vercel.app · **GitHub:** https://github.com/Amit-akm-22/LLM-COST-OPTIMIZER
+- **Stack:** `React`, `TypeScript`, `Tailwind CSS`, `Node.js`, `Express`, `PostgreSQL`, `Prisma`, `Groq API`
 
-Built for **developers, startups, founding engineers, and engineering leaders**, it replaces fragile cost spreadsheets with auditable TypeScript token arithmetic—verifying prompt-caching prefix minimums, disjoint batch slices, real-time smart routing splits, and quality-tier gates, while restricting AI strictly to optional plain-English workload extraction.
+**Description:** TokenPilot helps developers and startups estimate how much they spend on AI APIs each month and find easy ways to lower those bills without hurting output quality. Users can describe their AI usage in plain English or fill in exact token numbers, compare 19 models across 6 providers (OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq), and see clear savings from switching models, prompt caching, batch processing, and smart traffic routing.
+
+**Impact:** Built a complete, zero-budget SaaS cost calculator where AI only converts plain-English descriptions into structured fields while deterministic TypeScript logic handles every dollar calculation with zero double-counting. Added shareable report links (with private emails removed), dark/light themes, 37 automated tests, and full live deployment across Vercel, Render, and Neon PostgreSQL.
 
 ---
 

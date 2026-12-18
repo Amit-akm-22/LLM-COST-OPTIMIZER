@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "TokenPilot — Deterministic LLM Cost Optimizer (Meterline Intern Assignment)",
+  "homepage": "https://llm-cost-optimizer-five-liart.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Amit-akm-22/LLM-COST-OPTIMIZER.git"
+  },
   "scripts": {
     "dev": "concurrently -n API,WEB -c blue,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "build": "npm --prefix server run build && npm --prefix client run build",

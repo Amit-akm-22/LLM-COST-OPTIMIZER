@@ -3,6 +3,7 @@ import {
   ChevronDown,
   Cpu,
   Database,
+  ExternalLink,
   Layers,
   Lock,
   ShieldCheck,
@@ -10,7 +11,7 @@ import {
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageShell } from '../components/layout/PageShell';
-import { CLIENT_BRANDING } from '../config/branding';
+import { CLIENT_BRANDING, PROJECT_METADATA } from '../config/branding';
 
 const ARCHITECTURE_PILLARS = [
   {
@@ -94,6 +95,90 @@ export function AboutPage() {
             >
               Pricing Data
             </Link>
+          </div>
+        </section>
+
+        {/* Project Profile & Impact */}
+        <section
+          aria-labelledby="project-profile-heading"
+          className="rounded-xl border border-[#E2E8F0] bg-white p-6 dark:border-[#1E293B] dark:bg-[#111827] sm:p-7"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-5 dark:border-[#1E293B]">
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[#1E40AF] dark:bg-[#1E3A8A]/45 dark:text-blue-200">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: PROJECT_METADATA.accentColor }}
+                    aria-hidden="true"
+                  />
+                  {PROJECT_METADATA.category}
+                </span>
+                <span className="rounded-full border border-[#E2E8F0] px-2.5 py-0.5 text-[#64748B] dark:border-[#334155] dark:text-[#94A3B8]">
+                  {PROJECT_METADATA.year}
+                </span>
+              </div>
+              <h2
+                id="project-profile-heading"
+                className="mt-2.5 text-xl font-semibold text-[#0F172A] dark:text-[#F8FAFC]"
+              >
+                {PROJECT_METADATA.name}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={PROJECT_METADATA.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
+              >
+                Live App
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={PROJECT_METADATA.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:bg-[#F8FAFC] dark:border-[#334155] dark:bg-[#0B1220] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]"
+              >
+                GitHub Repo
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-5 grid gap-6 lg:grid-cols-2">
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                Description
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#0F172A] dark:text-[#E2E8F0]">
+                {PROJECT_METADATA.description}
+              </p>
+            </div>
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                Impact
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#0F172A] dark:text-[#E2E8F0]">
+                {PROJECT_METADATA.impact}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#1E293B]">
+            <span className="mr-1 text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+              Stack:
+            </span>
+            {PROJECT_METADATA.tech.map((item) => (
+              <span
+                key={item}
+                className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0F172A] dark:border-[#334155] dark:bg-[#0B1220] dark:text-[#E2E8F0]"
+              >
+                {item}
+              </span>
+            ))}
           </div>
         </section>
 
