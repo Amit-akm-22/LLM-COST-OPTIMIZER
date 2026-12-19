@@ -63,6 +63,10 @@ Confirms TokenPilot's multi-workload splitting (`taskType`, `qualityRequirement`
 [8:08 pm, 19/12/2026] Amit Manmode (replying to "is there anything else I can help with?"): No, I think I have all the information I need for now. Thank you so much for your valuable time and for sharing your experience. I really appreciate your help.
 ```
 
+### Proof of Real Conversation (Screenshot)
+
+![Proof of real conversation with Sandeep Barange, Director of Engineering at Sense](assets/screenshots/Proof.png)
+
 ---
 
 ## Interview 2 — [Placeholder: Conduct Real Conversation]
